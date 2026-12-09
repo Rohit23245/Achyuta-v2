@@ -5839,14 +5839,12 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                         content_type = "audio/mpeg" if f.endswith(".mp3") else "audio/wav"
                         break
             
-            # 2. If not found in cache, check live_stream or sample_call_recording
-            if not target_file:
-                if "live_stream" in rec_id:
-                    live_path = os.path.join(os.path.dirname(__file__), "live_stream_recording.wav")
-                    target_file = live_path if os.path.exists(live_path) else os.path.join(os.path.dirname(__file__), "sample_call_recording.wav")
-                else:
-                    target_file = os.path.join(os.path.dirname(__file__), "sample_call_recording.wav")
-                content_type = "audio/wav"
+            # 2. If not found in cache, only serve live_stream if explicitly requested (never fake sample)
+            if not target_file and "live_stream" in rec_id:
+                live_path = os.path.join(os.path.dirname(__file__), "live_stream_recording.wav")
+                if os.path.exists(live_path):
+                    target_file = live_path
+                    content_type = "audio/wav"
             
             if target_file and os.path.exists(target_file):
                 self.send_response(200)
