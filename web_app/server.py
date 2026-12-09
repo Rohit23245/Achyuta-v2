@@ -4116,22 +4116,14 @@ def handle_vobiz_stream_ws(handler, query_params):
             target_rate = 24000
 
         total_len = len(pcm16k)
-        if pcm16k:
-            rec_pcm = pcm16k
-            if target_rate != 16000:
-                try:
-                    import audioop
-                    rec_pcm, _ = audioop.ratecv(pcm16k, 2, 1, target_rate, 16000, None)
-                except Exception:
-                    rec_pcm = b""
-            if rec_pcm:
-                with rec_lock:
-                    call_recording_pcm.extend(rec_pcm)
         chunk_size = 640 if target_rate == 16000 else 960
         sleep_interval = 0.019
 
         for i in range(0, total_len, chunk_size):
             chunk = pcm16k[i:i + chunk_size]
+            if target_rate == 16000 and chunk:
+                with rec_lock:
+                    call_recording_pcm.extend(chunk)
             frame = {
                 "event": "playAudio",
                 "streamId": str(stream_id) if stream_id else "",
