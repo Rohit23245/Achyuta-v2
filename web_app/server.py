@@ -5392,6 +5392,11 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
 
         elif self.path == "/api/voice_agent/logs":
             logs = get_ai_call_logs_data()
+            rec_dir = os.path.join(os.path.dirname(__file__), "recordings_cache")
+            cached_files = os.listdir(rec_dir) if os.path.exists(rec_dir) else []
+            for l in logs:
+                cid = str(l.get("call_uuid") or l.get("id") or "")
+                l["has_recording"] = bool(cid and any(cid in f for f in cached_files))
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
