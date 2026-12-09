@@ -4096,6 +4096,7 @@ def handle_vobiz_stream_ws(handler, query_params):
     threading.Thread(target=_vobiz_audio_sender_worker, daemon=True).start()
     print(f"[Vobiz Stream] Live 2-way Voice AI Connected & Pre-warmed for {cust_name} ({phone}). Ready to listen immediately.", flush=True)
     call_recording_pcm = bytearray()
+    rec_lock = threading.Lock()
 
     def stream_audio_bytes(pcm_bytes, target_rate=16000):
         if not pcm_bytes:
@@ -4112,7 +4113,8 @@ def handle_vobiz_stream_ws(handler, query_params):
 
         total_len = len(pcm16k)
         if target_rate == 16000 and pcm16k:
-            call_recording_pcm.extend(pcm16k)
+            with rec_lock:
+                call_recording_pcm.extend(pcm16k)
         chunk_size = 640 if target_rate == 16000 else 960
         sleep_interval = 0.019
 
@@ -4223,7 +4225,8 @@ def handle_vobiz_stream_ws(handler, query_params):
                             if sr_in and sr_in != 16000:
                                 pcm_in, _ = audioop.ratecv(pcm_in, 2, 1, sr_in, 16000, None)
                             if pcm_in:
-                                call_recording_pcm.extend(pcm_in)
+                                with rec_lock:
+                                    call_recording_pcm.extend(pcm_in)
                             rms = calculate_pcm16_rms(pcm_in)
                             if not speech_detected:
                                 vobiz_pre_buffer.append(pcm_in)
