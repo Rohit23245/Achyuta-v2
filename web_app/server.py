@@ -4117,6 +4117,7 @@ def handle_vobiz_stream_ws(handler, query_params):
             target_rate = 24000
 
         total_len = len(pcm16k)
+        print(f"[Rec Debug] Bot audio: {total_len} bytes, rate={target_rate}, rms={calculate_pcm16_rms(pcm16k)}", flush=True)
         chunk_size = 640 if target_rate == 16000 else 960
         sleep_interval = 0.019
 
