@@ -4095,6 +4095,7 @@ def handle_vobiz_stream_ws(handler, query_params):
                 pass
     threading.Thread(target=_vobiz_audio_sender_worker, daemon=True).start()
     print(f"[Vobiz Stream] Live 2-way Voice AI Connected & Pre-warmed for {cust_name} ({phone}). Ready to listen immediately.", flush=True)
+    call_recording_pcm = bytearray()
 
     def stream_audio_bytes(pcm_bytes, target_rate=16000):
         if not pcm_bytes:
@@ -4110,6 +4111,8 @@ def handle_vobiz_stream_ws(handler, query_params):
             target_rate = 24000
 
         total_len = len(pcm16k)
+        if target_rate == 16000 and pcm16k:
+            call_recording_pcm.extend(pcm16k)
         chunk_size = 640 if target_rate == 16000 else 960
         sleep_interval = 0.019
 
@@ -4219,6 +4222,8 @@ def handle_vobiz_stream_ws(handler, query_params):
                             sr_in = locals().get("in_sample_rate", 16000)
                             if sr_in and sr_in != 16000:
                                 pcm_in, _ = audioop.ratecv(pcm_in, 2, 1, sr_in, 16000, None)
+                            if pcm_in:
+                                call_recording_pcm.extend(pcm_in)
                             rms = calculate_pcm16_rms(pcm_in)
                             if not speech_detected:
                                 vobiz_pre_buffer.append(pcm_in)
@@ -4317,6 +4322,19 @@ def handle_vobiz_stream_ws(handler, query_params):
     except Exception as e:
         print(f"[Vobiz Stream] Error in stream loop: {e}", flush=True)
     finally:
+        if call_id and len(call_recording_pcm) > 0:
+            try:
+                rec_dir = os.path.join(os.path.dirname(__file__), "recordings_cache")
+                os.makedirs(rec_dir, exist_ok=True)
+                rec_path = os.path.join(rec_dir, f"{call_id}.wav")
+                with wave.open(rec_path, "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(16000)
+                    wf.writeframes(bytes(call_recording_pcm))
+                print(f"[Vobiz Stream] Saved 2-way call recording: {rec_path} ({len(call_recording_pcm)} bytes)", flush=True)
+            except Exception as rec_err:
+                print(f"[Vobiz Stream] Recording save error: {rec_err}", flush=True)
         if call_id:
             update_live_call_state(call_id, "ended", {"hangup_cause": "Call Completed"})
         try:
