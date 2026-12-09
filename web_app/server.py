@@ -4099,6 +4099,7 @@ def handle_vobiz_stream_ws(handler, query_params):
     print(f"[Vobiz Stream] Live 2-way Voice AI Connected & Pre-warmed for {cust_name} ({phone}). Ready to listen immediately.", flush=True)
     call_recording_pcm = bytearray()
     rec_lock = threading.Lock()
+    ratecv_state = None
 
     def stream_audio_bytes(pcm_bytes, target_rate=16000):
         if not pcm_bytes:
@@ -4106,8 +4107,9 @@ def handle_vobiz_stream_ws(handler, query_params):
         # If PCM bytes is 24kHz (default from Gemini Aoede TTS), resample cleanly to 16kHz for telephony PSTN
         try:
             import audioop
-            # Resample 24000Hz to 16000Hz (width=2, channels=1)
-            pcm16k, _ = audioop.ratecv(pcm_bytes, 2, 1, 24000, target_rate, None)
+            nonlocal ratecv_state
+            # Resample 24000Hz to 16000Hz (width=2, channels=1) preserving state across chunks
+            pcm16k, ratecv_state = audioop.ratecv(pcm_bytes, 2, 1, 24000, target_rate, ratecv_state)
         except Exception as re_err:
             print(f"[Vobiz Stream] Resample warning ({re_err}), using raw PCM", flush=True)
             pcm16k = pcm_bytes
