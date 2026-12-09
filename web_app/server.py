@@ -7729,9 +7729,6 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
 # GEMINI NATIVE AUDIO DIALOG ENGINE (2.5 FLASH UNLIMITED LIVE API)
 # ---------------------------------------------------------
 def load_voice_api_key():
-    # 1. Load from gemini_api_key.json and prioritize valid Google AI Studio key (AIzaSy...)
-    try:
-        key_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gemini_api_key.json")
     # 1. Check environment variables first (so Render Environment overrides local JSON)
     for env_var in ['GEMINI_API_KEY', 'VOICE_API_KEY', 'CALLING_VOICE_API_KEY', 'AI_API_KEY']:
         val = os.environ.get(env_var, '').strip()
@@ -7740,6 +7737,7 @@ def load_voice_api_key():
 
     # 2. Fallback to gemini_api_key.json
     try:
+        key_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gemini_api_key.json")
         if os.path.exists(key_file):
             with open(key_file, "r", encoding="utf-8") as f:
                 local_keys = json.load(f)
