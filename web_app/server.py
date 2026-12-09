@@ -546,10 +546,12 @@ def get_ai_call_logs_data():
             "notes": notes
         })
 
-    # Also include any local initiated calls that haven't appeared in Vobiz list yet (just clicked Call Now)
+    # Also include any active local initiated calls that haven't appeared in Vobiz list yet (just clicked Call Now)
     for l in local_logs:
         l_uuid = l.get("call_uuid")
-        if l_uuid and l_uuid not in seen_uuids:
+        l_status = str(l.get("call_status") or "").lower()
+        if l_uuid and l_uuid not in seen_uuids and l_status in ("initiated", "queued", "ringing", "in progress", "connecting"):
+            seen_uuids.add(l_uuid)
             final_logs.insert(0, {
                 "id": l.get("id"),
                 "call_uuid": l_uuid,
