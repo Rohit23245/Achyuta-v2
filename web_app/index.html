@@ -5162,6 +5162,7 @@
     }
 
     function renderCallingLogs(logs) {
+      if (Array.from(document.querySelectorAll('#calling-logs-tbody audio')).some(a => !a.paused && !a.ended)) return;
       const tbodies = document.querySelectorAll('#calling-logs-tbody');
       if (!tbodies || tbodies.length === 0) return;
 
