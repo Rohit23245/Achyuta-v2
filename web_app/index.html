@@ -5232,7 +5232,12 @@
             <td class="py-3 px-3">
               ${l.has_recording && (l.call_uuid || l.id) ? `<audio controls preload="none" class="h-7 w-36" src="/api/voice_agent/recording/${encodeURIComponent(l.call_uuid || l.id)}.wav"></audio>` : '<span class="text-[11px] text-zinc-400">Recording not found</span>'}
             </td>
-            <td class="py-3 px-3 text-right text-zinc-400 text-xs font-mono">${escapeHtml(timeStr)}</td>
+            <td class="py-3 px-3 text-right text-zinc-400 text-xs font-mono">
+              <div class="flex items-center justify-end gap-2">
+                <span>${escapeHtml(timeStr)}</span>
+                <button type="button" onclick="const inp = document.getElementById('calling-direct-phone'); if(inp){ inp.value = '${escapeHtml(phone).replace(/^\+91/, '')}'; if(typeof startCallingCampaign === 'function') startCallingCampaign(); }" class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-teal-500/15 text-teal-500 hover:bg-teal-500/25 transition cursor-pointer">Redial</button>
+              </div>
+            </td>
           </tr>
         `;
       }).join('');
