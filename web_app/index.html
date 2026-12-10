@@ -5635,11 +5635,6 @@
         }
       }
 
-      if (stagedCallingContacts.length === 0) {
-        showScreenToast('Please add at least 1 contact number to the list.');
-        return;
-      }
-
       try {
         const res = await fetch('/api/calling_lists/save', {
           method: 'POST',
