@@ -6713,21 +6713,44 @@
       });
     }
 
+    function addAnswerToFlowStep(row, val = '') {
+      const ansContainer = row.querySelector('.flow-answers-container');
+      if (!ansContainer) return;
+      const ansIdx = ansContainer.querySelectorAll('.flow-answer-wrap').length + 1;
+      const wrap = document.createElement('div');
+      wrap.className = 'flow-answer-wrap flex items-start gap-2';
+      wrap.innerHTML = `
+        <textarea class="flow-answer-input w-full p-2.5 rounded-xl border text-xs leading-relaxed focus:outline-none focus:border-teal-500 custom-scroll font-medium" rows="2" placeholder="Answer ${ansIdx}..." style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--text);"></textarea>
+        ${ansIdx > 1 ? '<button type="button" onclick="this.closest(\'.flow-answer-wrap\').remove()" class="text-[11px] text-rose-400 hover:text-rose-300 pt-2 cursor-pointer">&times;</button>' : ''}
+      `;
+      wrap.querySelector('textarea').value = val;
+      ansContainer.appendChild(wrap);
+    }
+
     function addFlowStepInput(val = '') {
       const container = document.getElementById('flow-steps-container');
       if (!container) return;
       const idx = container.querySelectorAll('.flow-step-row').length + 1;
       const div = document.createElement('div');
-      div.className = 'flow-step-row space-y-1';
+      div.className = 'flow-step-row p-3 rounded-xl border space-y-2';
+      div.style.cssText = 'background-color: var(--card-bg); border-color: var(--border-color);';
       div.innerHTML = `
         <div class="flex items-center justify-between">
           <label class="text-xs font-bold" style="color: var(--text);">Flow ${idx}</label>
-          <button type="button" onclick="this.closest('.flow-step-row').remove(); renumberFlowSteps();" class="text-[11px] text-rose-400 hover:text-rose-300 cursor-pointer">Remove</button>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="addAnswerToFlowStep(this.closest('.flow-step-row'), '')" class="text-[11px] text-teal-500 hover:text-teal-400 font-semibold cursor-pointer">+ Add Answer</button>
+            <button type="button" onclick="this.closest('.flow-step-row').remove(); renumberFlowSteps();" class="text-[11px] text-rose-400 hover:text-rose-300 cursor-pointer">Remove</button>
+          </div>
         </div>
-        <textarea class="flow-step-input w-full p-3 rounded-xl border text-xs leading-relaxed focus:outline-none focus:border-teal-500 custom-scroll font-medium" rows="2" placeholder="Flow ${idx} mein agent ko kya bolna hai..." style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--text);"></textarea>
+        <div class="flow-answers-container space-y-2"></div>
       `;
-      div.querySelector('textarea').value = val;
       container.appendChild(div);
+      const parts = String(val || '').split(' || ').map(s => s.trim()).filter(Boolean);
+      if (parts.length > 0) {
+        parts.forEach(p => addAnswerToFlowStep(div, p));
+      } else {
+        addAnswerToFlowStep(div, '');
+      }
       renumberFlowSteps();
     }
 
@@ -6735,7 +6758,10 @@
       const instInputs = document.querySelectorAll('#simple-call-instructions');
       let instructions = '';
       instInputs.forEach(i => { if (i && i.value.trim()) instructions = i.value.trim(); });
-      const flowSteps = Array.from(document.querySelectorAll('#flow-steps-container .flow-step-input')).map(el => el.value.trim()).filter(Boolean);
+      const flowSteps = Array.from(document.querySelectorAll('#flow-steps-container .flow-step-row')).map(row => {
+        const answers = Array.from(row.querySelectorAll('.flow-answer-input')).map(el => el.value.trim()).filter(Boolean);
+        return answers.join(' || ');
+      }).filter(Boolean);
       const questionsEl = document.getElementById('campaign-questions');
       const faqsEl = document.getElementById('campaign-faqs');
 
