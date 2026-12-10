@@ -5354,22 +5354,42 @@
       }
 
       container.innerHTML = allCallingLists.map(l => {
-        const count = (l.contacts || []).length;
+        const contacts = l.contacts || [];
+        const count = contacts.length;
+        const contactsHtml = contacts.length > 0 ? `
+          <div class="mt-2.5 pt-2.5 border-t space-y-1.5" style="border-color: var(--border-color);">
+            ${contacts.map((c, idx) => `
+              <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg border" style="background-color: var(--card-bg); border-color: var(--border-color);">
+                <div class="truncate">
+                  <span class="font-semibold" style="color: var(--text);">${escapeHtml(c.name || 'Customer')}</span>
+                  <span class="text-zinc-400 font-mono ml-2">${escapeHtml(c.phone || '')}</span>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <button type="button" onclick="editContactInSavedList('${l.id}', ${idx})" class="text-[11px] text-teal-500 hover:text-teal-400 font-semibold cursor-pointer">Edit</button>
+                  <button type="button" onclick="removeContactFromSavedList('${l.id}', ${idx})" class="text-[11px] text-rose-400 hover:text-rose-300 font-semibold cursor-pointer">Remove</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : '';
         return `
-          <div class="flex items-center justify-between p-3 rounded-xl border" style="background-color: var(--input-bg); border-color: var(--border-color);">
-            <div class="min-w-0">
-              <div class="text-xs font-bold" style="color: var(--text);">${escapeHtml(l.name)}</div>
-              <div class="text-[11px] text-zinc-400 mt-0.5">${count} contact numbers • Created ${escapeHtml(l.created_at || 'Recently')}</div>
+          <div class="p-3 rounded-xl border" style="background-color: var(--input-bg); border-color: var(--border-color);">
+            <div class="flex items-center justify-between">
+              <div class="min-w-0">
+                <div class="text-xs font-bold" style="color: var(--text);">${escapeHtml(l.name)}</div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">${count} contact numbers • Created ${escapeHtml(l.created_at || 'Recently')}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="addNumberToSavedList('${l.id}')" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 hover:bg-teal-500/20 transition cursor-pointer">
+                  + Add Number
+                </button>
+                <button type="button" onclick="deleteCallingListById('${l.id}', event)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition cursor-pointer flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                  <span>Delete List</span>
+                </button>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="addNumberToSavedList('${l.id}')" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 hover:bg-teal-500/20 transition cursor-pointer">
-                + Add Number
-              </button>
-              <button type="button" onclick="deleteCallingListById('${l.id}', event)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition cursor-pointer flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                <span>Delete List</span>
-              </button>
-            </div>
+            ${contactsHtml}
           </div>
         `;
       }).join('');
@@ -6545,7 +6565,34 @@
       setTimeout(() => document.getElementById('anm-phone').focus(), 50);
     }
 
-    async function submitAddNumberModal(listId) {
+    function editContactInSavedList(listId, idx) {
+      const list = allCallingLists.find(x => String(x.id) === String(listId));
+      if (!list || !list.contacts || !list.contacts[idx]) return;
+      openAddNumberModal(listId);
+      document.getElementById('anm-name').value = list.contacts[idx].name || '';
+      document.getElementById('anm-phone').value = list.contacts[idx].phone || '';
+      document.getElementById('anm-submit-btn').onclick = () => submitAddNumberModal(listId, idx);
+    }
+
+    async function removeContactFromSavedList(listId, idx) {
+      const list = allCallingLists.find(x => String(x.id) === String(listId));
+      if (!list || !list.contacts) return;
+      const contacts = list.contacts.filter((_, i) => i !== idx);
+      try {
+        const res = await fetch('/api/calling_lists/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: list.id, name: list.name, contacts })
+        });
+        if (res.ok) {
+          list.contacts = contacts;
+          showScreenToast('Contact removed!');
+          if (typeof loadCallingLists === 'function') loadCallingLists();
+        }
+      } catch (e) {}
+    }
+
+    async function submitAddNumberModal(listId, editIdx = -1) {
       const phone = (document.getElementById('anm-phone')?.value || '').trim();
       const name = (document.getElementById('anm-name')?.value || '').trim() || 'Customer';
       if (!phone) {
@@ -6555,7 +6602,11 @@
       const list = allCallingLists.find(x => String(x.id) === String(listId));
       if (!list) return;
       const contacts = Array.isArray(list.contacts) ? [...list.contacts] : [];
-      contacts.push({ name, phone });
+      if (editIdx >= 0 && editIdx < contacts.length) {
+        contacts[editIdx] = { name, phone };
+      } else {
+        contacts.push({ name, phone });
+      }
       try {
         const res = await fetch('/api/calling_lists/save', {
           method: 'POST',
