@@ -2072,7 +2072,7 @@
                   <div class="flex items-center gap-2 flex-wrap">
                     <span id="calling-table-count" class="text-xs font-mono px-2.5 py-1 rounded-lg border font-bold text-teal-600 dark:text-teal-400" style="background-color: var(--input-bg); border-color: var(--border-color);">Total: 0 Calls</span>
                     <span id="calling-table-spent" class="text-xs font-mono px-2.5 py-1 rounded-lg border font-bold text-emerald-600 dark:text-emerald-400" style="background-color: var(--input-bg); border-color: var(--border-color);">Spent: ₹0.00</span>
-                    <button type="button" onclick="const firstPhone = document.querySelector('#calling-logs-tbody .font-mono')?.textContent?.trim(); const inp = document.getElementById('calling-direct-phone'); if(inp && firstPhone){ inp.value = firstPhone.replace(/^\+91/, ''); if(typeof startCallingCampaign === 'function') startCallingCampaign(); }" title="Redial Last Number" class="px-2.5 py-1 text-xs rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition flex items-center gap-1 font-semibold cursor-pointer">
+                    <button type="button" onclick="const firstPhone = document.querySelector('#calling-logs-tbody .font-mono')?.textContent?.trim(); const inp = document.querySelector('#cportal-panel-dialer input'); if(inp && firstPhone){ inp.value = firstPhone.replace(/^\+91/, ''); } document.getElementById('btn-simple-call-trigger')?.click();" title="Redial Last Number" class="px-2.5 py-1 text-xs rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition flex items-center gap-1 font-semibold cursor-pointer">
                       <span>Redial</span>
                     </button>
                     <button type="button" onclick="loadCallingAgentData(); loadVobizLiveBalance();" title="Refresh Calls & Balance" class="px-2.5 py-1 text-xs rounded-lg border hover:bg-black/5 dark:hover:bg-white/5 transition flex items-center gap-1 font-semibold cursor-pointer" style="border-color: var(--border-color); color: var(--text);">
@@ -2233,7 +2233,7 @@
                   <div class="flex items-center gap-2 flex-wrap">
                     <span id="calling-table-count" class="text-xs font-mono px-2.5 py-1 rounded-lg border font-bold text-teal-600 dark:text-teal-400" style="background-color: var(--input-bg); border-color: var(--border-color);">Total: 0 Calls</span>
                     <span id="calling-table-spent" class="text-xs font-mono px-2.5 py-1 rounded-lg border font-bold text-emerald-600 dark:text-emerald-400" style="background-color: var(--input-bg); border-color: var(--border-color);">Spent: ₹0.00</span>
-                    <button type="button" onclick="const firstPhone = document.querySelector('#calling-logs-tbody .font-mono')?.textContent?.trim(); const inp = document.getElementById('calling-direct-phone'); if(inp && firstPhone){ inp.value = firstPhone.replace(/^\+91/, ''); if(typeof startCallingCampaign === 'function') startCallingCampaign(); }" title="Redial Last Number" class="px-2.5 py-1 text-xs rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition flex items-center gap-1 font-semibold cursor-pointer">
+                    <button type="button" onclick="const firstPhone = document.querySelector('#calling-logs-tbody .font-mono')?.textContent?.trim(); const inp = document.querySelector('#cportal-panel-dialer input'); if(inp && firstPhone){ inp.value = firstPhone.replace(/^\+91/, ''); } document.getElementById('btn-simple-call-trigger')?.click();" title="Redial Last Number" class="px-2.5 py-1 text-xs rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition flex items-center gap-1 font-semibold cursor-pointer">
                       <span>Redial</span>
                     </button>
                     <button type="button" onclick="loadCallingAgentData(); loadVobizLiveBalance();" title="Refresh Calls & Balance" class="px-2.5 py-1 text-xs rounded-lg border hover:bg-black/5 dark:hover:bg-white/5 transition flex items-center gap-1 font-semibold cursor-pointer" style="border-color: var(--border-color); color: var(--text);">
@@ -5235,7 +5235,7 @@
             <td class="py-3 px-3 text-right text-zinc-400 text-xs font-mono">
               <div class="flex items-center justify-end gap-2">
                 <span>${escapeHtml(timeStr)}</span>
-                <button type="button" onclick="const inp = document.getElementById('calling-direct-phone'); if(inp){ inp.value = '${escapeHtml(phone).replace(/^\+91/, '')}'; if(typeof startCallingCampaign === 'function') startCallingCampaign(); }" class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-teal-500/15 text-teal-500 hover:bg-teal-500/25 transition cursor-pointer">Redial</button>
+                <button type="button" onclick="const inp = document.querySelector('#cportal-panel-dialer input'); if(inp){ inp.value = '${escapeHtml(phone).replace(/^\+91/, '')}'; } document.getElementById('btn-simple-call-trigger')?.click();" class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-teal-500/15 text-teal-500 hover:bg-teal-500/25 transition cursor-pointer">Redial</button>
               </div>
             </td>
           </tr>
