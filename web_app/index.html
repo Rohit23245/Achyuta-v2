@@ -5354,20 +5354,23 @@
         const contacts = l.contacts || [];
         const count = contacts.length;
         const contactsHtml = contacts.length > 0 ? `
-          <div class="mt-2.5 pt-2.5 border-t space-y-1.5" style="border-color: var(--border-color);">
-            ${contacts.map((c, idx) => `
-              <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg border" style="background-color: var(--card-bg); border-color: var(--border-color);">
-                <div class="truncate">
-                  <span class="font-semibold" style="color: var(--text);">${escapeHtml(c.name || 'Customer')}</span>
-                  <span class="text-zinc-400 font-mono ml-2">${escapeHtml(c.phone || '')}</span>
+          <details class="mt-2.5 pt-2 border-t" style="border-color: var(--border-color);">
+            <summary class="text-[11px] font-semibold text-teal-500 hover:text-teal-400 cursor-pointer select-none">View Numbers (${count})</summary>
+            <div class="mt-2 space-y-1.5">
+              ${contacts.map((c, idx) => `
+                <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg border" style="background-color: var(--card-bg); border-color: var(--border-color);">
+                  <div class="truncate">
+                    <span class="font-semibold" style="color: var(--text);">${escapeHtml(c.name || 'Customer')}</span>
+                    <span class="text-zinc-400 font-mono ml-2">${escapeHtml(c.phone || '')}</span>
+                  </div>
+                  <div class="flex items-center gap-2 flex-shrink-0">
+                    <button type="button" onclick="editContactInSavedList('${l.id}', ${idx})" class="text-[11px] text-teal-500 hover:text-teal-400 font-semibold cursor-pointer">Edit</button>
+                    <button type="button" onclick="removeContactFromSavedList('${l.id}', ${idx})" class="text-[11px] text-rose-400 hover:text-rose-300 font-semibold cursor-pointer">Remove</button>
+                  </div>
                 </div>
-                <div class="flex items-center gap-2 flex-shrink-0">
-                  <button type="button" onclick="editContactInSavedList('${l.id}', ${idx})" class="text-[11px] text-teal-500 hover:text-teal-400 font-semibold cursor-pointer">Edit</button>
-                  <button type="button" onclick="removeContactFromSavedList('${l.id}', ${idx})" class="text-[11px] text-rose-400 hover:text-rose-300 font-semibold cursor-pointer">Remove</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
+              `).join('')}
+            </div>
+          </details>
         ` : '';
         return `
           <div class="p-3 rounded-xl border" style="background-color: var(--input-bg); border-color: var(--border-color);">
