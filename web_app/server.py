@@ -4319,6 +4319,16 @@ def handle_vobiz_stream_ws(handler, query_params):
 
                                         # Re-enter continuous listening state
                                         print(f"[Vobiz Stream] Turn {current_step_index} delivered. Listening for caller response...", flush=True)
+                                        if len(flow_steps) >= 2 and current_step_index >= (len(flow_steps) - 1):
+                                            print(f"[Vobiz Stream] Last flow step ({len(flow_steps)}) completed. Auto-ending call...", flush=True)
+                                            wait_s = max(0.0, bot_playback_until - time.time()) + 0.5
+                                            time.sleep(min(wait_s, 15.0))
+                                            if call_id:
+                                                try:
+                                                    requests.delete(f"https://api.vobiz.ai/api/v1/Account/{VOBIZ_AUTH_ID}/Call/{call_id}/", headers={"X-Auth-ID": VOBIZ_AUTH_ID, "X-Auth-Token": VOBIZ_AUTH_TOKEN}, timeout=5)
+                                                except Exception:
+                                                    pass
+                                            break
                                         state = "LISTENING_FOR_SPEECH"
                                         speech_detected = False
                                         speech_energy_count = 0
