@@ -217,6 +217,7 @@ CRM_VAULT_TABS = {
     "salary_vault.json": "CRM_Salary",
     "attendance_vault.json": "CRM_Attendance",
     "calling_lists_vault.json": "CRM_CallingLists",
+    "calling_script_config.json": "CRM_CallingScript",
     "call_logs_vault.json": "CRM_CallLogs",
     "campaigns_vault.json": "CRM_Campaigns",
     "contracts_vault.json": "CRM_Contracts",
