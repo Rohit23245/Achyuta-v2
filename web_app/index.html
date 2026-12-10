@@ -6701,9 +6701,18 @@
         const res = await fetch('/api/voice_agent/script_config');
         const data = await res.json();
         const cfg = data.config || data || {};
-        const steps = (Array.isArray(cfg.flow_steps) && cfg.flow_steps.length > 0)
+        let steps = (Array.isArray(cfg.flow_steps) && cfg.flow_steps.length > 0)
           ? cfg.flow_steps
           : [cfg.greeting || '', cfg.second_response_intent || ''].filter(Boolean);
+        const localSaved = JSON.parse(localStorage.getItem('achyuta_flow_steps') || '[]');
+        if ((!Array.isArray(cfg.flow_steps) || cfg.flow_steps.length === 0) && Array.isArray(localSaved) && localSaved.length > 0) {
+          steps = localSaved;
+          fetch('/api/voice_agent/script_config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ flow_steps: localSaved, greeting: localSaved[0], second_response_intent: localSaved[1] || '' })
+          }).catch(() => {});
+        }
         if (steps.length > 0) {
           const container = document.getElementById('flow-steps-container');
           if (container) {
@@ -6775,6 +6784,7 @@
 
       const payload = { agent_instructions: instructions };
       if (flowSteps.length > 0) {
+        try { localStorage.setItem('achyuta_flow_steps', JSON.stringify(flowSteps)); } catch (e) {}
         payload.flow_steps = flowSteps;
         payload.greeting = flowSteps[0];
         if (flowSteps.length > 1) payload.second_response_intent = flowSteps[1];
