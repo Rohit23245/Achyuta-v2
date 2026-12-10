@@ -4189,6 +4189,7 @@ def handle_vobiz_stream_ws(handler, query_params):
                     state = "DELIVERING_RESPONSE"
                     greeting_pcm = get_pcm24_from_text(first_msg)
                     if greeting_pcm:
+                        bot_playback_until = time.time() + (len(greeting_pcm) / 48000.0) + 0.8
                         stream_audio_bytes(greeting_pcm)
 
                     # 2. After playing initial greeting, unlock ear to listen for caller
