@@ -4321,6 +4321,15 @@ def handle_vobiz_stream_ws(handler, query_params):
                                         print(f"[Vobiz Stream] Turn {current_step_index} delivered. Listening for caller response...", flush=True)
                                         if len(flow_steps) >= 2 and current_step_index >= (len(flow_steps) - 1):
                                             print(f"[Vobiz Stream] Last flow step ({len(flow_steps)}) completed. Auto-ending call...", flush=True)
+                                            if phone and whatsapp_engine and hasattr(whatsapp_engine, 'dispatch_whatsapp'):
+                                                def _send_wa_followup(ph=phone, nm=cust_name):
+                                                    try:
+                                                        wa_msg = f"Namaste {nm}! Smart Bharat Tech se baat karne ke liye dhanyavaad. Hamara Starter Plan ₹999/month aur Pro Plan ₹2,499/month ka hai. Kisi bhi sahayata ke liye reply karein!"
+                                                        whatsapp_engine.dispatch_whatsapp(ph, message_text=wa_msg)
+                                                        print(f"[Vobiz Stream] Auto-sent WhatsApp plan details to {ph}", flush=True)
+                                                    except Exception as we:
+                                                        print(f"[Vobiz Stream] Auto-WhatsApp error: {we}", flush=True)
+                                                threading.Thread(target=_send_wa_followup, daemon=True).start()
                                             wait_s = max(0.0, bot_playback_until - time.time()) + 0.5
                                             time.sleep(min(wait_s, 15.0))
                                             if call_id:
