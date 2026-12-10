@@ -7314,7 +7314,11 @@
 
     async function triggerSimpleDirectCall() {
       const numbers = getEnteredPhoneNumbers();
-      const steps = getEnteredSpeechSteps();
+      const flowRows = Array.from(document.querySelectorAll('#flow-steps-container .flow-step-row'));
+      const steps = flowRows.map(row => {
+        const ans = Array.from(row.querySelectorAll('.flow-answer-input')).map(el => el.value.trim()).filter(Boolean);
+        return ans.join(' || ');
+      }).filter(Boolean);
       const instInput = document.getElementById('simple-call-instructions');
       const btn = document.getElementById('btn-simple-call-trigger');
 
