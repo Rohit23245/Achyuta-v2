@@ -6767,7 +6767,7 @@
       let instructions = '';
       instInputs.forEach(i => { if (i && i.value.trim()) instructions = i.value.trim(); });
       const flowSteps = Array.from(document.querySelectorAll('#flow-steps-container .flow-step-row')).map(row => {
-        const answers = Array.from(row.querySelectorAll('.flow-answer-input')).map(el => el.value.trim()).filter(Boolean);
+        const answers = Array.from(row.querySelectorAll('.flow-answer-input, .flow-step-input')).map(el => el.value.trim()).filter(Boolean);
         return answers.join(' || ');
       }).filter(Boolean);
       const questionsEl = document.getElementById('campaign-questions');
@@ -7316,7 +7316,7 @@
       const numbers = getEnteredPhoneNumbers();
       const flowRows = Array.from(document.querySelectorAll('#flow-steps-container .flow-step-row'));
       const steps = flowRows.map(row => {
-        const ans = Array.from(row.querySelectorAll('.flow-answer-input')).map(el => el.value.trim()).filter(Boolean);
+        const ans = Array.from(row.querySelectorAll('.flow-answer-input, .flow-step-input')).map(el => el.value.trim()).filter(Boolean);
         return ans.join(' || ');
       }).filter(Boolean);
       const instInput = document.getElementById('simple-call-instructions');
