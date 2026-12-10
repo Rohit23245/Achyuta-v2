@@ -252,6 +252,8 @@ def sync_vault_to_sheet_async(vault_filename, vault_path):
             _ensure_sheet_tab(service, tab_name)
             with open(vault_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
+            if isinstance(data, dict):
+                data = [data]
             if not isinstance(data, list):
                 return
             rows = [["id", "json_data"]]
