@@ -4068,9 +4068,14 @@ def handle_vobiz_stream_ws(handler, query_params):
     start_time = time.time()
     clean_phone = re.sub(r'[^0-9]', '', str(phone))
     CHUNK_BYTES = 640  # 20ms of 16kHz L16 (640 bytes)
+    cfg = get_calling_script_config()
     vobiz_sys_inst = (
-        f"You are {get_calling_script_config().get('agent_name', 'Achyuta')}, a friendly, intelligent voice assistant speaking directly on a live phone call. "
+        f"You are {cfg.get('agent_name', 'Achyuta')}, a friendly, intelligent voice assistant speaking directly on a live phone call. "
         f"You have ALREADY greeted the caller with: '{first_msg}'. Do NOT say Namaste, hello, or introduce yourself again; directly respond to what the caller just said. "
+        f"2nd-turn goal: {cfg.get('second_response_intent', '')}. "
+        f"Questions to ask the caller: {cfg.get('questions_to_ask', '')}. "
+        f"FAQs (use these exact answers when asked): {cfg.get('faqs', '')}. "
+        f"Instructions: {cfg.get('agent_instructions', '')}. "
         "Listen to the human caller and answer completely, naturally, and helpfully in clear conversational Hindi or Hinglish. "
         "Speak fluently and complete your thoughts and explanations without cutting off early."
     )

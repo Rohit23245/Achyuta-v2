@@ -2207,9 +2207,31 @@
 
                 <div class="space-y-4 pt-1">
                   <div>
+                    <label class="block text-xs font-bold mb-1.5" style="color: var(--text);">1st Time Greeting (Call pick hote hi pehli baar kya bolna hai):</label>
+                    <textarea id="campaign-greeting" rows="2" placeholder="e.g. Namaste! Main Achyuta Enterprise Solutions se Priya baat kar rahi hoon..." class="w-full p-3 rounded-xl border text-xs leading-relaxed focus:outline-none focus:border-teal-500 custom-scroll font-medium" style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--text);"></textarea>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                      <label class="block text-xs font-bold mb-1.5" style="color: var(--text);">2nd Time Response (Customer ke bolne ke baad kya bolna hai):</label>
+                      <textarea id="campaign-second-intent" rows="2" placeholder="e.g. Customer ki baat sunkar politely AI plans samjhao aur WhatsApp link bhejne ko bolo..." class="w-full p-3 rounded-xl border text-xs leading-relaxed focus:outline-none focus:border-teal-500 custom-scroll font-medium" style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--text);"></textarea>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold mb-1.5" style="color: var(--text);">Kitni baar bolna hai (Max Turns):</label>
+                      <input id="campaign-max-turns" type="number" min="1" max="50" value="10" class="w-full h-10 px-3 rounded-xl border text-xs focus:outline-none focus:border-teal-500 font-medium" style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--text);">
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1.5" style="color: var(--text);">Customer se kya-kya poochhna hai (Questions to Ask):</label>
+                    <textarea id="campaign-questions" rows="2" placeholder="e.g. 1. Aapka business kis cheez ka hai? 2. Aapko kis plan mein interest hai?" class="w-full p-3 rounded-xl border text-xs leading-relaxed focus:outline-none focus:border-teal-500 custom-scroll font-medium" style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--text);"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1.5" style="color: var(--text);">FAQs (Customer ke sawal aur unke exact jawab):</label>
+                    <textarea id="campaign-faqs" rows="4" placeholder="Q: Price kya hai?&#10;A: Hamara Starter plan ₹999/month se start hota hai.&#10;Q: Demo milega?&#10;A: Ji bilkul, main WhatsApp par demo link bhej rahi hoon." class="w-full p-3 rounded-xl border text-xs leading-relaxed focus:outline-none focus:border-teal-500 custom-scroll font-medium" style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--text);"></textarea>
+                  </div>
+                  <div>
                     <label class="block text-xs font-bold mb-1.5" style="color: var(--text);">Agent Instructions (Prompt & Tone Mandate):</label>
-                    <textarea id="simple-call-instructions" rows="6" placeholder="e.g. Idhar udhar ki baat bilkul na kare, customer ki baat ko dhyan se sunkar short and direct response de, hamesha respectful professional tone me baat kare..." class="w-full p-3.5 rounded-xl border text-xs leading-relaxed focus:outline-none focus:border-teal-500 custom-scroll font-medium" style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--text);">Idhar udhar ki baat bilkul na kare, customer ki baat ko dhyan se sunkar short and direct response de, hamesha respectful professional tone me baat kare.</textarea>
-                    <p class="text-[11px] text-zinc-400 mt-1.5">Ye instructions AI agent ke live voice conversation ke dauraan real-time enforce hoti hain.</p>
+                    <textarea id="simple-call-instructions" rows="4" placeholder="e.g. Idhar udhar ki baat bilkul na kare, customer ki baat ko dhyan se sunkar short and direct response de, hamesha respectful professional tone me baat kare..." class="w-full p-3.5 rounded-xl border text-xs leading-relaxed focus:outline-none focus:border-teal-500 custom-scroll font-medium" style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--text);">Idhar udhar ki baat bilkul na kare, customer ki baat ko dhyan se sunkar short and direct response de, hamesha respectful professional tone me baat kare.</textarea>
+                    <p class="text-[11px] text-zinc-400 mt-1.5">Ye instructions, greeting, questions aur FAQs AI agent ke live voice conversation ke dauraan real-time enforce hoti hain.</p>
                   </div>
                 </div>
               </div>
@@ -6560,16 +6582,26 @@
       const instInputs = document.querySelectorAll('#simple-call-instructions');
       let instructions = '';
       instInputs.forEach(i => { if (i && i.value.trim()) instructions = i.value.trim(); });
+      const greetingEl = document.getElementById('campaign-greeting');
+      const secondEl = document.getElementById('campaign-second-intent');
+      const maxTurnsEl = document.getElementById('campaign-max-turns');
+      const questionsEl = document.getElementById('campaign-questions');
+      const faqsEl = document.getElementById('campaign-faqs');
+
+      const payload = { agent_instructions: instructions };
+      if (greetingEl && greetingEl.value.trim()) payload.greeting = greetingEl.value.trim();
+      if (secondEl && secondEl.value.trim()) payload.second_response_intent = secondEl.value.trim();
+      if (maxTurnsEl && maxTurnsEl.value) payload.max_turns = parseInt(maxTurnsEl.value, 10) || 10;
+      if (questionsEl) payload.questions_to_ask = questionsEl.value.trim();
+      if (faqsEl) payload.faqs = faqsEl.value.trim();
 
       try {
         await fetch('/api/voice_agent/script_config', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            agent_instructions: instructions
-          })
+          body: JSON.stringify(payload)
         });
-        showScreenToast('Agent instructions saved permanently to JSON config!');
+        showScreenToast('Campaign script, FAQs & instructions saved!');
       } catch (e) {
         showScreenToast('Settings save karne me issue aaya');
       }
