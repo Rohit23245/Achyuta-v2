@@ -6563,8 +6563,10 @@
           body: JSON.stringify({ id: list.id, name: list.name, contacts })
         });
         if (res.ok) {
+          list.contacts = contacts;
           document.getElementById('add-number-modal').classList.add('hidden');
           showScreenToast('Number added to list!');
+          if (typeof loadCallingLists === 'function') loadCallingLists();
           if (typeof loadCallingAgentData === 'function') loadCallingAgentData();
         }
       } catch (e) {
