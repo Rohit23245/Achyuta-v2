@@ -4103,34 +4103,32 @@ def handle_vobiz_stream_ws(handler, query_params):
     rec_lock = threading.Lock()
     ratecv_state = None
 
-    def stream_audio_bytes(pcm_bytes, target_rate=16000):
+    def stream_audio_bytes(pcm_bytes, target_rate=24000):
         if not pcm_bytes:
             return
-        # If PCM bytes is 24kHz (default from Gemini Aoede TTS), resample cleanly to 16kHz for telephony PSTN
-        try:
-            import audioop
-            nonlocal ratecv_state
-            # Resample 24000Hz to 16000Hz (width=2, channels=1) preserving state across chunks
-            pcm16k, ratecv_state = audioop.ratecv(pcm_bytes, 2, 1, 24000, target_rate, ratecv_state)
-        except Exception:
-            # Python 3.13+/3.14 removed audioop: pure-Python 24kHz -> 16kHz (3:2) downsample
-            import struct
-            n_samples = len(pcm_bytes) // 2
-            samples = struct.unpack(f"<{n_samples}h", pcm_bytes[:n_samples * 2])
-            down = [samples[i] for i in range(n_samples) if i % 3 != 2]
-            pcm16k = struct.pack(f"<{len(down)}h", *down)
-            target_rate = 16000
+        import struct
+        # Send native 24kHz PCM directly to Vobiz playAudio (960 bytes = 20ms) for zero resampling artifacts
+        pcm16k = pcm_bytes
+        target_rate = 24000
 
         total_len = len(pcm16k)
-        print(f"[Rec Debug] Bot audio: {total_len} bytes, rate={target_rate}, rms={calculate_pcm16_rms(pcm16k)}", flush=True)
-        chunk_size = 640 if target_rate == 16000 else 960
+        chunk_size = 960
         sleep_interval = 0.019
 
         for i in range(0, total_len, chunk_size):
             chunk = pcm16k[i:i + chunk_size]
-            if target_rate == 16000 and chunk:
-                with rec_lock:
-                    call_recording_pcm.extend(chunk)
+            if chunk:
+                # Smooth linear interpolation 24kHz -> 16kHz for 16kHz .wav recording
+                n_s = len(chunk) // 2
+                if n_s >= 3:
+                    smp = struct.unpack(f"<{n_s}h", chunk[:n_s * 2])
+                    interp = []
+                    for j in range(0, n_s - 2, 3):
+                        interp.append(smp[j])
+                        interp.append((smp[j + 1] + smp[j + 2]) // 2)
+                    rec_16k = struct.pack(f"<{len(interp)}h", *interp)
+                    with rec_lock:
+                        call_recording_pcm.extend(rec_16k)
             frame = {
                 "event": "playAudio",
                 "streamId": str(stream_id) if stream_id else "",
