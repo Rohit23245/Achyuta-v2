@@ -2128,43 +2128,6 @@
                     <label class="block text-xs font-semibold mb-1" style="color: var(--text);">List / Campaign Name *</label>
                     <input type="text" id="clm-list-name" placeholder="e.g. Real Estate Investors Q4" class="w-full text-xs p-2.5 rounded-xl border focus:outline-none focus:border-teal-500 transition" style="background-color: var(--input-bg); border-color: var(--border-color); color: var(--text);">
                   </div>
-
-                  <!-- Add New Number Directly -->
-                  <div class="p-3.5 rounded-xl border space-y-2.5" style="background-color: var(--card-bg); border-color: var(--border-color);">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Add New Number Directly</div>
-                    <div class="flex flex-col sm:flex-row items-center gap-2">
-                      <input type="text" id="clm-new-name" placeholder="Contact Name (e.g. Vikram)" class="w-full sm:w-1/2 text-xs p-2.5 rounded-xl border focus:outline-none focus:border-teal-500" style="background-color: var(--input-bg); border-color: var(--border-color); color: var(--text);">
-                      <input type="text" id="clm-new-phone" placeholder="Mobile (e.g. 9876543210)" class="w-full sm:w-1/2 text-xs p-2.5 rounded-xl border focus:outline-none focus:border-teal-500 font-mono" style="background-color: var(--input-bg); border-color: var(--border-color); color: var(--text);">
-                      <button type="button" onclick="handleAddCustomContactToList()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs transition flex-shrink-0 cursor-pointer shadow-xs">
-                        Add to List
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- Select from Existing CRM Leads -->
-                  <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                      <label class="text-xs font-semibold" style="color: var(--text);">Select from Existing CRM Leads</label>
-                      <div class="flex items-center gap-2">
-                        <button type="button" onclick="selectAllCrmLeadsForCalling(true)" class="text-[10px] text-teal-600 dark:text-teal-400 font-semibold hover:underline">Select All</button>
-                        <span class="text-zinc-400">•</span>
-                        <button type="button" onclick="selectAllCrmLeadsForCalling(false)" class="text-[10px] text-zinc-400 font-semibold hover:underline">Clear</button>
-                      </div>
-                    </div>
-                    <div id="clm-crm-leads-container" class="max-h-48 overflow-y-auto border rounded-xl p-2 space-y-1.5 custom-scroll text-xs" style="background-color: var(--input-bg); border-color: var(--border-color);">
-                      <!-- Rendered by JS -->
-                    </div>
-                  </div>
-
-                  <!-- Staged Contacts for this List -->
-                  <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                      <label class="text-xs font-semibold" style="color: var(--text);">List Members (<span id="clm-staged-count">0</span> contacts ready)</label>
-                    </div>
-                    <div id="clm-staged-contacts-container" class="max-h-44 overflow-y-auto border rounded-xl p-2 space-y-1 custom-scroll text-xs" style="background-color: var(--card-bg); border-color: var(--border-color);">
-                      <!-- Rendered by JS -->
-                    </div>
-                  </div>
                 </div>
               </div>
 
