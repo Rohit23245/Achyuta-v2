@@ -4072,14 +4072,11 @@ def handle_vobiz_stream_ws(handler, query_params):
     flow_steps = cfg.get('flow_steps') or []
     flow_text = " | ".join([f"Flow {idx+1}: {s}" for idx, s in enumerate(flow_steps)]) if flow_steps else cfg.get('second_response_intent', '')
     vobiz_sys_inst = (
-        f"You are {cfg.get('agent_name', 'Achyuta')}, a friendly, intelligent voice assistant speaking directly on a live phone call. "
-        f"You have ALREADY greeted the caller with: '{first_msg}'. Do NOT say Namaste, hello, or introduce yourself again; directly respond to what the caller just said. "
-        f"Conversation flow steps to follow in order: {flow_text}. "
-        f"Questions to ask the caller: {cfg.get('questions_to_ask', '')}. "
-        f"FAQs (use these exact answers when asked): {cfg.get('faqs', '')}. "
-        f"Instructions: {cfg.get('agent_instructions', '')}. "
-        "Listen to the human caller and answer completely, naturally, and helpfully in clear conversational Hindi or Hinglish. "
-        "Speak fluently and complete your thoughts and explanations without cutting off early."
+        f"You are {cfg.get('agent_name', 'Achyuta')}, a voice assistant on a live phone call. "
+        f"You have ALREADY greeted the caller with: '{first_msg}'. Do NOT say Namaste, hello, or introduce yourself again. "
+        f"STRICT RULE: You MUST follow these Conversation Flow steps in exact order and choose the best matching answer option from each step based on what the caller says. Do NOT invent your own script or deviate: {flow_text}. "
+        f"Additional Instructions: {cfg.get('agent_instructions', '')}. "
+        "Respond concisely in clear conversational Hindi or Hinglish."
     )
     vobiz_bidi_session = None
     def _bg_init_vobiz_bidi():
