@@ -297,8 +297,9 @@ def pull_all_vaults_from_sheet(web_app_dir):
                         if len(row) >= 2 and row[1]:
                             items.append(json.loads(row[1]))
                     vpath = os.path.join(web_app_dir, vault_file)
+                    out_data = items[0] if (vault_file == "calling_script_config.json" and len(items) > 0) else items
                     with open(vpath, "w", encoding="utf-8") as f:
-                        json.dump(items, f, ensure_ascii=False, indent=2)
+                        json.dump(out_data, f, ensure_ascii=False, indent=2)
                     print(f"[Sheets Sync] Restored {len(items)} records from {tab_name} -> {vault_file}", flush=True)
             except Exception as te:
                 print(f"[Sheets Sync] Pull {tab_name} error: {te}", flush=True)
