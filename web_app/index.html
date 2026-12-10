@@ -6523,6 +6523,8 @@
       // Specific tab refresh triggers
       if (tabKey === 'history') {
         if (typeof loadCallingAgentData === 'function') loadCallingAgentData();
+      } else if (tabKey === 'flow') {
+        if (typeof loadFlowStepsFromConfig === 'function') loadFlowStepsFromConfig();
       } else if (tabKey === 'settings') {
         if (typeof loadCallingScriptConfig === 'function') loadCallingScriptConfig();
       } else if (tabKey === 'createlist') {
@@ -6549,6 +6551,24 @@
     function closeAgentSettingsModal() {
       const modal = document.getElementById('agent-settings-modal');
       if (modal) modal.classList.add('hidden');
+    }
+
+    async function loadFlowStepsFromConfig() {
+      try {
+        const res = await fetch('/api/voice_agent/script_config');
+        const data = await res.json();
+        const cfg = data.config || data || {};
+        const steps = (Array.isArray(cfg.flow_steps) && cfg.flow_steps.length > 0)
+          ? cfg.flow_steps
+          : [cfg.greeting || '', cfg.second_response_intent || ''].filter(Boolean);
+        if (steps.length > 0) {
+          const container = document.getElementById('flow-steps-container');
+          if (container) {
+            container.innerHTML = '';
+            steps.forEach(s => addFlowStepInput(s));
+          }
+        }
+      } catch (e) {}
     }
 
     function renumberFlowSteps() {
