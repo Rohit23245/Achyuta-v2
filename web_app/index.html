@@ -2076,6 +2076,9 @@
                   <div class="flex items-center gap-2 flex-wrap">
                     <span id="calling-table-count" class="text-xs font-mono px-2.5 py-1 rounded-lg border font-bold text-teal-600 dark:text-teal-400" style="background-color: var(--input-bg); border-color: var(--border-color);">Total: 0 Calls</span>
                     <span id="calling-table-spent" class="text-xs font-mono px-2.5 py-1 rounded-lg border font-bold text-emerald-600 dark:text-emerald-400" style="background-color: var(--input-bg); border-color: var(--border-color);">Spent: ₹0.00</span>
+                    <button type="button" onclick="const firstPhone = document.querySelector('#calling-logs-tbody .font-mono')?.textContent?.trim(); const inp = document.getElementById('calling-direct-phone'); if(inp && firstPhone){ inp.value = firstPhone.replace(/^\+91/, ''); if(typeof startCallingCampaign === 'function') startCallingCampaign(); }" title="Redial Last Number" class="px-2.5 py-1 text-xs rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition flex items-center gap-1 font-semibold cursor-pointer">
+                      <span>Redial</span>
+                    </button>
                     <button type="button" onclick="loadCallingAgentData(); loadVobizLiveBalance();" title="Refresh Calls & Balance" class="px-2.5 py-1 text-xs rounded-lg border hover:bg-black/5 dark:hover:bg-white/5 transition flex items-center gap-1 font-semibold cursor-pointer" style="border-color: var(--border-color); color: var(--text);">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
                       <span>Refresh</span>
@@ -2234,6 +2237,9 @@
                   <div class="flex items-center gap-2 flex-wrap">
                     <span id="calling-table-count" class="text-xs font-mono px-2.5 py-1 rounded-lg border font-bold text-teal-600 dark:text-teal-400" style="background-color: var(--input-bg); border-color: var(--border-color);">Total: 0 Calls</span>
                     <span id="calling-table-spent" class="text-xs font-mono px-2.5 py-1 rounded-lg border font-bold text-emerald-600 dark:text-emerald-400" style="background-color: var(--input-bg); border-color: var(--border-color);">Spent: ₹0.00</span>
+                    <button type="button" onclick="const firstPhone = document.querySelector('#calling-logs-tbody .font-mono')?.textContent?.trim(); const inp = document.getElementById('calling-direct-phone'); if(inp && firstPhone){ inp.value = firstPhone.replace(/^\+91/, ''); if(typeof startCallingCampaign === 'function') startCallingCampaign(); }" title="Redial Last Number" class="px-2.5 py-1 text-xs rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition flex items-center gap-1 font-semibold cursor-pointer">
+                      <span>Redial</span>
+                    </button>
                     <button type="button" onclick="loadCallingAgentData(); loadVobizLiveBalance();" title="Refresh Calls & Balance" class="px-2.5 py-1 text-xs rounded-lg border hover:bg-black/5 dark:hover:bg-white/5 transition flex items-center gap-1 font-semibold cursor-pointer" style="border-color: var(--border-color); color: var(--text);">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
                       <span>Refresh</span>
