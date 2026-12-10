@@ -6161,6 +6161,8 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             try:
                 data = json.loads(body)
                 save_calling_script_config(data)
+                if data.get("greeting"):
+                    threading.Thread(target=get_pcm24_from_text, args=(data["greeting"],), daemon=True).start()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.end_headers()
