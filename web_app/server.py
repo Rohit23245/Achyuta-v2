@@ -206,7 +206,7 @@ def ensure_user_google_sheet_and_backup(creds, user_dir=None, is_login=False):
         from googleapiclient.http import MediaInMemoryUpload
         drive = build('drive', 'v3', credentials=creds)
         sheets = build('sheets', 'v4', credentials=creds)
-        sheet_cfg_path = os.path.join(get_active_data_dir(), "google_user_sheet.json")
+        sheet_cfg_path = os.path.join(target_dir, "google_user_sheet.json")
         sheet_id = None
         if os.path.exists(sheet_cfg_path):
             try:
@@ -5527,8 +5527,6 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 flow.fetch_token(code=code)
                 credentials = flow.credentials
 
-                with open(GOOGLE_TOKEN_FILE, 'w', encoding='utf-8') as f:
-                    f.write(credentials.to_json())
                 user_email = ""
                 try:
                     from googleapiclient.discovery import build
@@ -5539,8 +5537,13 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 user_dir = DATA_DIR
                 if user_email:
                     safe_em = re.sub(r"[^a-zA-Z0-9_.-]", "_", user_email)
-                    user_dir = os.path.join(get_active_data_dir(), "users", safe_em)
+                    user_dir = os.path.join(DATA_DIR, "users", safe_em)
                     os.makedirs(user_dir, exist_ok=True)
+                with open(os.path.join(user_dir, "google_token.json"), 'w', encoding='utf-8') as f:
+                    f.write(credentials.to_json())
+                if not user_email:
+                    with open(GOOGLE_TOKEN_FILE, 'w', encoding='utf-8') as f:
+                        f.write(credentials.to_json())
                 for clean_fn in ["accounts_vault.json", "salary_vault.json", "invoices_vault.json", "proposals_vault.json", "clients_vault.json", "tasks_vault.json"]:
                     fp = os.path.join(user_dir, clean_fn)
                     if not os.path.exists(fp):
@@ -6242,6 +6245,9 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             if matched:
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
+                login_email = (matched.get("email") or matched.get("username") or user_id).strip().lower()
+                if login_email:
+                    self.send_header('Set-Cookie', f'achyuta_user={urllib.parse.quote(login_email)}; Path=/; HttpOnly; SameSite=Lax')
                 self.end_headers()
                 self.wfile.write(json.dumps({
                     "success": True,
