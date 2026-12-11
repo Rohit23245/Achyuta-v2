@@ -5382,6 +5382,9 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
 
                 with open(GOOGLE_TOKEN_FILE, 'w', encoding='utf-8') as f:
                     f.write(credentials.to_json())
+                for clean_fn in ["accounts_vault.json", "salary_vault.json", "invoices_vault.json", "proposals_vault.json"]:
+                    with open(os.path.join(DATA_DIR, clean_fn), "w", encoding="utf-8") as cf:
+                        json.dump([], cf)
                 threading.Thread(target=ensure_user_google_sheet_and_backup, args=(credentials,), daemon=True).start()
 
                 # Seamless instant redirect back to meetings dashboard
