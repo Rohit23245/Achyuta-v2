@@ -154,6 +154,22 @@ def ensure_user_google_sheet_and_backup(creds, user_dir=None):
                     pass
         media = MediaInMemoryUpload(json.dumps(backup_payload, ensure_ascii=False).encode("utf-8"), mimetype="application/json")
         app_files = drive.files().list(spaces="appDataFolder", q="name='achyuta_backup.json'", fields="files(id)").execute().get("files", [])
+        # Restore from appDataFolder if local user folder is empty (after Render rebuild)
+        has_local_data = any(
+            os.path.exists(os.path.join(target_dir, fn)) and os.path.getsize(os.path.join(target_dir, fn)) > 5
+            for fn in ["calling_script_config.json", "calling_lists_vault.json", "clients_vault.json", "tasks_vault.json", "accounts_vault.json"]
+        )
+        if app_files and not has_local_data:
+            try:
+                raw_bak = drive.files().get_media(fileId=app_files[0]["id"]).execute()
+                bak_data = json.loads(raw_bak.decode("utf-8"))
+                for fn, content in bak_data.items():
+                    with open(os.path.join(target_dir, fn), "w", encoding="utf-8") as bf:
+                        json.dump(content, bf, indent=2, ensure_ascii=False)
+                print(f"[Google User Sync] Restored {len(bak_data)} vaults from hidden appDataFolder!", flush=True)
+                return
+            except Exception as re_err:
+                print(f"[Google User Sync] Restore error: {re_err}", flush=True)
         if app_files:
             drive.files().update(fileId=app_files[0]["id"], media_body=media).execute()
         else:
