@@ -92,6 +92,11 @@ GOOGLE_SCOPES = [
     'openid'
 ]
 
+import contextvars
+_active_user_dir = contextvars.ContextVar("active_user_dir", default=None)
+def get_active_data_dir():
+    return _active_user_dir.get() or DATA_DIR
+
 def get_user_data_dir_from_headers(headers):
     try:
         cookie = headers.get("Cookie", "") if headers else ""
@@ -99,7 +104,7 @@ def get_user_data_dir_from_headers(headers):
             k, _, v = part.strip().partition("=")
             if k == "achyuta_user" and v:
                 safe = re.sub(r"[^a-zA-Z0-9_.-]", "_", urllib.parse.unquote(v).lower())
-                udir = os.path.join(DATA_DIR, "users", safe)
+                udir = os.path.join(get_active_data_dir(), "users", safe)
                 os.makedirs(udir, exist_ok=True)
                 return udir
     except Exception:
@@ -113,7 +118,7 @@ def ensure_user_google_sheet_and_backup(creds, user_dir=None):
         from googleapiclient.http import MediaInMemoryUpload
         drive = build('drive', 'v3', credentials=creds)
         sheets = build('sheets', 'v4', credentials=creds)
-        sheet_cfg_path = os.path.join(DATA_DIR, "google_user_sheet.json")
+        sheet_cfg_path = os.path.join(get_active_data_dir(), "google_user_sheet.json")
         sheet_id = None
         if os.path.exists(sheet_cfg_path):
             try:
@@ -134,14 +139,14 @@ def ensure_user_google_sheet_and_backup(creds, user_dir=None):
                 sp = sheets.spreadsheets().create(body={"properties": {"title": "Achyuta CRM & Calling Data"}}, fields="spreadsheetId").execute()
                 sheet_id = sp.get("spreadsheetId")
             for clean_fn in ["accounts_vault.json", "salary_vault.json", "invoices_vault.json", "proposals_vault.json"]:
-                with open(os.path.join(DATA_DIR, clean_fn), "w", encoding="utf-8") as cf:
+                with open(os.path.join(get_active_data_dir(), clean_fn), "w", encoding="utf-8") as cf:
                     json.dump([], cf)
             with open(sheet_cfg_path, "w", encoding="utf-8") as f:
                 json.dump({"sheet_id": sheet_id}, f)
         # Hidden appDataFolder backup (user cannot accidentally see or delete)
         backup_payload = {}
         for fn in ["calling_script_config.json", "calling_lists_vault.json", "clients_vault.json", "tasks_vault.json"]:
-            fp = os.path.join(DATA_DIR, fn)
+            fp = os.path.join(get_active_data_dir(), fn)
             if os.path.exists(fp):
                 try:
                     backup_payload[fn] = json.load(open(fp, "r", encoding="utf-8"))
@@ -226,7 +231,7 @@ def generate_standard_meet_link():
     return f"https://meet.google.com/{p1}-{p2}-{p3}"
 
 DATA_DIR = os.path.dirname(os.path.abspath(__file__))
-STATIC_DIR = os.path.join(DATA_DIR, "static")
+STATIC_DIR = os.path.join(get_active_data_dir(), "static")
 PORT = 5000
 
 # ---------------------------------------------------------
@@ -236,9 +241,9 @@ VOBIZ_AUTH_ID = 'MA_2FPQH1U6'
 VOBIZ_AUTH_TOKEN = 'T6KuKeGqevSHeilFQcHFJbfBYF8t6865WaP2sTRn7j26m7I0ZKaZHpRWtprupg0N'
 VOBIZ_DID_NUMBER = '+918064264631'
 VOBIZ_TRIGGER_URL = 'https://kavyatraders.in/trigger-call'
-CALL_LOGS_PATH = os.path.join(DATA_DIR, "call_logs_vault.json")
-CALLING_SCRIPT_CONFIG_PATH = os.path.join(DATA_DIR, "calling_script_config.json")
-CAMPAIGNS_PATH = os.path.join(DATA_DIR, "campaigns_vault.json")
+CALL_LOGS_PATH = os.path.join(get_active_data_dir(), "call_logs_vault.json")
+CALLING_SCRIPT_CONFIG_PATH = os.path.join(get_active_data_dir(), "calling_script_config.json")
+CAMPAIGNS_PATH = os.path.join(get_active_data_dir(), "campaigns_vault.json")
 
 DEFAULT_CALLING_SCRIPT_CONFIG = {
     "preset": "sales_pitch",
@@ -824,12 +829,12 @@ def generate_intelligent_crm_reply(prompt, clients_data, tasks_data, accounts_da
 
 DATA_DIR = os.path.dirname(os.path.abspath(__file__))
 file_lock = threading.Lock()
-CLIENTS_VAULT_PATH = os.path.join(DATA_DIR, "clients_vault.json")
-TASKS_VAULT_PATH = os.path.join(DATA_DIR, "tasks_vault.json")
-ACCOUNTS_VAULT_PATH = os.path.join(DATA_DIR, "accounts_vault.json")
-SALARY_VAULT_PATH = os.path.join(DATA_DIR, "salary_vault.json")
-MEETINGS_VAULT_PATH = os.path.join(DATA_DIR, "meetings_vault.json")
-INVOICES_VAULT_PATH = os.path.join(DATA_DIR, "invoices_vault.json")
+CLIENTS_VAULT_PATH = os.path.join(get_active_data_dir(), "clients_vault.json")
+TASKS_VAULT_PATH = os.path.join(get_active_data_dir(), "tasks_vault.json")
+ACCOUNTS_VAULT_PATH = os.path.join(get_active_data_dir(), "accounts_vault.json")
+SALARY_VAULT_PATH = os.path.join(get_active_data_dir(), "salary_vault.json")
+MEETINGS_VAULT_PATH = os.path.join(get_active_data_dir(), "meetings_vault.json")
+INVOICES_VAULT_PATH = os.path.join(get_active_data_dir(), "invoices_vault.json")
 
 def load_gemini_api_key():
     k = os.environ.get('AI_API_KEY', '').strip()
@@ -849,7 +854,7 @@ AI_MODEL = "gemini-flash-lite-latest"
 
 
 def _load_company_settings():
-    settings_file = os.path.join(DATA_DIR, "company_settings.json")
+    settings_file = os.path.join(get_active_data_dir(), "company_settings.json")
     if os.path.exists(settings_file):
         try:
             with open(settings_file, "r", encoding="utf-8") as sf:
@@ -934,7 +939,7 @@ def execute_agent_database_operation(prompt):
 
         if not target_phone:
             # Check if name is mentioned
-            clients_path = os.path.join(DATA_DIR, "clients_vault.json")
+            clients_path = os.path.join(get_active_data_dir(), "clients_vault.json")
             if os.path.exists(clients_path):
                 try:
                     with open(clients_path, "r", encoding="utf-8") as f:
@@ -968,7 +973,7 @@ def execute_agent_database_operation(prompt):
             cleaned = re.sub(rf'\b{w}\b', '', cleaned, flags=re.IGNORECASE)
         person_name = re.sub(r'[^a-zA-Z0-9\s]', '', cleaned).strip().title() or "Client"
 
-        mtg_path = os.path.join(DATA_DIR, "meetings_vault.json")
+        mtg_path = os.path.join(get_active_data_dir(), "meetings_vault.json")
         items = []
         if os.path.exists(mtg_path):
             try:
@@ -1012,7 +1017,7 @@ def execute_agent_database_operation(prompt):
     is_invoice_context = bool(re.search(r'\b(invoice|invoices|bill|bills|quotation|quotations)\b', p_lower))
     is_invoice_delete = bool(re.search(r'\b(remove|delete|hata|hatao|mita|clear|fake|hata\s+do|cancel)\b', p_lower))
     if is_invoice_context and is_invoice_delete:
-        inv_path = os.path.join(DATA_DIR, "invoices_vault.json")
+        inv_path = os.path.join(get_active_data_dir(), "invoices_vault.json")
         items = []
         if os.path.exists(inv_path):
             try:
@@ -1089,7 +1094,7 @@ def execute_agent_database_operation(prompt):
 
         if new_amt:
             # Detect staff name
-            sal_path = os.path.join(DATA_DIR, "salary_vault.json")
+            sal_path = os.path.join(get_active_data_dir(), "salary_vault.json")
             salaries = []
             if os.path.exists(sal_path):
                 try:
@@ -1119,7 +1124,7 @@ def execute_agent_database_operation(prompt):
 
                 # Sync Accounts Ledger if applicable
                 try:
-                    acc_path = os.path.join(DATA_DIR, "accounts_vault.json")
+                    acc_path = os.path.join(get_active_data_dir(), "accounts_vault.json")
                     if os.path.exists(acc_path):
                         with open(acc_path, "r", encoding="utf-8") as f:
                             txns = json.load(f)
@@ -1151,7 +1156,7 @@ def execute_agent_database_operation(prompt):
                     party = candidate.title()
                     break
 
-            acc_path = os.path.join(DATA_DIR, "accounts_vault.json")
+            acc_path = os.path.join(get_active_data_dir(), "accounts_vault.json")
             txns = []
             if os.path.exists(acc_path):
                 try:
@@ -1342,7 +1347,7 @@ def execute_agent_database_operation(prompt):
     # 4. TASKS CRUD
     is_task = bool(re.search(r'\b(task|tasks|kaam|reminder)\b', p, re.IGNORECASE))
     if is_task and is_delete:
-        tasks_path = os.path.join(DATA_DIR, "tasks_vault.json")
+        tasks_path = os.path.join(get_active_data_dir(), "tasks_vault.json")
         with file_lock:
             tasks = []
             if os.path.exists(tasks_path):
@@ -1418,12 +1423,12 @@ def generate_intelligent_crm_reply(prompt, clients_data, tasks_data, accounts_da
 
 DATA_DIR = os.path.dirname(os.path.abspath(__file__))
 file_lock = threading.Lock()
-CLIENTS_VAULT_PATH = os.path.join(DATA_DIR, "clients_vault.json")
-TASKS_VAULT_PATH = os.path.join(DATA_DIR, "tasks_vault.json")
-ACCOUNTS_VAULT_PATH = os.path.join(DATA_DIR, "accounts_vault.json")
-SALARY_VAULT_PATH = os.path.join(DATA_DIR, "salary_vault.json")
-MEETINGS_VAULT_PATH = os.path.join(DATA_DIR, "meetings_vault.json")
-INVOICES_VAULT_PATH = os.path.join(DATA_DIR, "invoices_vault.json")
+CLIENTS_VAULT_PATH = os.path.join(get_active_data_dir(), "clients_vault.json")
+TASKS_VAULT_PATH = os.path.join(get_active_data_dir(), "tasks_vault.json")
+ACCOUNTS_VAULT_PATH = os.path.join(get_active_data_dir(), "accounts_vault.json")
+SALARY_VAULT_PATH = os.path.join(get_active_data_dir(), "salary_vault.json")
+MEETINGS_VAULT_PATH = os.path.join(get_active_data_dir(), "meetings_vault.json")
+INVOICES_VAULT_PATH = os.path.join(get_active_data_dir(), "invoices_vault.json")
 
 def load_gemini_api_key():
     k = os.environ.get('AI_API_KEY', '').strip()
@@ -2081,16 +2086,16 @@ GEMINI_CRM_TOOLS = [
 def resolve_gemini_tool_call(func_name, func_args):
     # Vault paths
     DATA_DIR = os.path.dirname(os.path.abspath(__file__))
-    CLIENTS_VAULT_PATH = os.path.join(DATA_DIR, "clients_vault.json")
-    TASKS_VAULT_PATH = os.path.join(DATA_DIR, "tasks_vault.json")
-    ACCOUNTS_VAULT_PATH = os.path.join(DATA_DIR, "accounts_vault.json")
-    SALARY_VAULT_PATH = os.path.join(DATA_DIR, "salary_vault.json")
-    MEETINGS_VAULT_PATH = os.path.join(DATA_DIR, "meetings_vault.json")
-    INVOICES_VAULT_PATH = os.path.join(DATA_DIR, "invoices_vault.json")
-    USERS_VAULT_PATH = os.path.join(DATA_DIR, "users_vault.json")
-    REMINDERS_VAULT_PATH = os.path.join(DATA_DIR, "reminders_vault.json")
-    TICKETS_VAULT_PATH = os.path.join(DATA_DIR, "tickets_vault.json")
-    ATTENDANCE_VAULT_PATH = os.path.join(DATA_DIR, "attendance_vault.json")
+    CLIENTS_VAULT_PATH = os.path.join(get_active_data_dir(), "clients_vault.json")
+    TASKS_VAULT_PATH = os.path.join(get_active_data_dir(), "tasks_vault.json")
+    ACCOUNTS_VAULT_PATH = os.path.join(get_active_data_dir(), "accounts_vault.json")
+    SALARY_VAULT_PATH = os.path.join(get_active_data_dir(), "salary_vault.json")
+    MEETINGS_VAULT_PATH = os.path.join(get_active_data_dir(), "meetings_vault.json")
+    INVOICES_VAULT_PATH = os.path.join(get_active_data_dir(), "invoices_vault.json")
+    USERS_VAULT_PATH = os.path.join(get_active_data_dir(), "users_vault.json")
+    REMINDERS_VAULT_PATH = os.path.join(get_active_data_dir(), "reminders_vault.json")
+    TICKETS_VAULT_PATH = os.path.join(get_active_data_dir(), "tickets_vault.json")
+    ATTENDANCE_VAULT_PATH = os.path.join(get_active_data_dir(), "attendance_vault.json")
 
     # Helper: read JSON safely
     def read_vault(path):
@@ -4465,6 +4470,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        _active_user_dir.set(get_user_data_dir_from_headers(self.headers))
         # WebSocket Streaming Endpoints: /ws (Telephony) and /ws/live_audio (Web Browser Live Voice)
         if self.path.startswith("/ws") and self.headers.get("Upgrade", "").lower() == "websocket":
             self.close_connection = True
@@ -4565,7 +4571,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             force_regen = parsed_qs.get("regenerate", ["0"])[0] == "1"
             req_style = parsed_qs.get("style", [None])[0]
 
-            invoices_file = os.path.join(DATA_DIR, "invoices_vault.json")
+            invoices_file = os.path.join(get_active_data_dir(), "invoices_vault.json")
             invoices = []
             if os.path.exists(invoices_file):
                 try:
@@ -4598,7 +4604,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                     return
 
             # Read saved proposal / invoice settings if available (classic fallback)
-            settings_file = os.path.join(DATA_DIR, "company_settings.json")
+            settings_file = os.path.join(get_active_data_dir(), "company_settings.json")
             comp_settings = {}
             if os.path.exists(settings_file):
                 try:
@@ -5113,7 +5119,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             force_regen = parsed_qs.get("regenerate", ["0"])[0] == "1"
             req_style = parsed_qs.get("style", [None])[0]
 
-            invoices_file = os.path.join(DATA_DIR, "invoices_vault.json")
+            invoices_file = os.path.join(get_active_data_dir(), "invoices_vault.json")
             invoices = []
             if os.path.exists(invoices_file):
                 try:
@@ -5264,7 +5270,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
 
         if self.path.startswith("/static/"):
             rel_path = self.path[8:].split('?')[0]
-            static_file = os.path.join(DATA_DIR, "static", rel_path)
+            static_file = os.path.join(get_active_data_dir(), "static", rel_path)
             if os.path.exists(static_file) and os.path.isfile(static_file):
                 self.send_response(200)
                 if static_file.endswith(".jpg") or static_file.endswith(".jpeg"):
@@ -5285,7 +5291,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 self.end_headers()
                 return
         if urllib.parse.urlparse(self.path).path in ("/", "/index.html"):
-            file_path = os.path.join(DATA_DIR, "index.html")
+            file_path = os.path.join(get_active_data_dir(), "index.html")
             with open(file_path, "rb") as f:
                 content = f.read()
             self.send_response(200)
@@ -5407,7 +5413,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 user_dir = DATA_DIR
                 if user_email:
                     safe_em = re.sub(r"[^a-zA-Z0-9_.-]", "_", user_email)
-                    user_dir = os.path.join(DATA_DIR, "users", safe_em)
+                    user_dir = os.path.join(get_active_data_dir(), "users", safe_em)
                     os.makedirs(user_dir, exist_ok=True)
                 for clean_fn in ["accounts_vault.json", "salary_vault.json", "invoices_vault.json", "proposals_vault.json", "clients_vault.json", "tasks_vault.json"]:
                     fp = os.path.join(user_dir, clean_fn)
@@ -5765,7 +5771,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            fpath = os.path.join(DATA_DIR, "calling_lists_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "calling_lists_vault.json")
             lists = []
             if os.path.exists(fpath):
                 try:
@@ -5792,7 +5798,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            users_path = os.path.join(DATA_DIR, "users_vault.json")
+            users_path = os.path.join(get_active_data_dir(), "users_vault.json")
             users = []
             if os.path.exists(users_path):
                 try:
@@ -5819,7 +5825,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            tasks_path = os.path.join(DATA_DIR, "tasks_vault.json")
+            tasks_path = os.path.join(get_active_data_dir(), "tasks_vault.json")
             tasks = []
             if os.path.exists(tasks_path):
                 try:
@@ -5833,7 +5839,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            acc_path = os.path.join(DATA_DIR, "accounts_vault.json")
+            acc_path = os.path.join(get_active_data_dir(), "accounts_vault.json")
             txns = []
             if os.path.exists(acc_path):
                 try:
@@ -5847,7 +5853,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            sal_path = os.path.join(DATA_DIR, "salary_vault.json")
+            sal_path = os.path.join(get_active_data_dir(), "salary_vault.json")
             salaries = []
             if os.path.exists(sal_path):
                 try:
@@ -5861,7 +5867,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            fpath = os.path.join(DATA_DIR, "attendance_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "attendance_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -5875,7 +5881,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            fpath = os.path.join(DATA_DIR, "invoices_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "invoices_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -5890,7 +5896,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            fpath = os.path.join(DATA_DIR, "company_settings.json")
+            fpath = os.path.join(get_active_data_dir(), "company_settings.json")
             items = {}
             if os.path.exists(fpath):
                 try:
@@ -5904,7 +5910,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            fpath = os.path.join(DATA_DIR, "tickets_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "tickets_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -5918,7 +5924,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            fpath = os.path.join(DATA_DIR, "meetings_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "meetings_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -5932,7 +5938,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            fpath = os.path.join(DATA_DIR, "reminders_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "reminders_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -5946,7 +5952,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            fpath = os.path.join(DATA_DIR, "contracts_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "contracts_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -6077,6 +6083,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
+        _active_user_dir.set(get_user_data_dir_from_headers(self.headers))
         import time
         from datetime import datetime
         if self.path == "/api/login":
@@ -6086,7 +6093,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             user_id = data.get("id", "").strip().lower()
             password = data.get("password", "").strip()
 
-            users_path = os.path.join(DATA_DIR, "users_vault.json")
+            users_path = os.path.join(get_active_data_dir(), "users_vault.json")
             users = []
             if os.path.exists(users_path):
                 try:
@@ -6421,7 +6428,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             content_length = int(self.headers.get('Content-Length', 0))
             body = self.rfile.read(content_length).decode('utf-8')
             data = json.loads(body)
-            fpath = os.path.join(DATA_DIR, "calling_lists_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "calling_lists_vault.json")
             lists = []
             if os.path.exists(fpath):
                 try:
@@ -6459,7 +6466,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             body = self.rfile.read(content_length).decode('utf-8')
             data = json.loads(body)
             list_id = data.get("id")
-            fpath = os.path.join(DATA_DIR, "calling_lists_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "calling_lists_vault.json")
             lists = []
             if os.path.exists(fpath):
                 try:
@@ -6629,7 +6636,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 self.wfile.write(json.dumps({"success": False, "error": "Username, name, and password are required."}).encode("utf-8"))
                 return
 
-            users_path = os.path.join(DATA_DIR, "users_vault.json")
+            users_path = os.path.join(get_active_data_dir(), "users_vault.json")
             users = []
             if os.path.exists(users_path):
                 try:
@@ -6696,7 +6703,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 self.wfile.write(json.dumps({"success": False, "error": "Cannot delete primary Administrator."}).encode("utf-8"))
                 return
 
-            users_path = os.path.join(DATA_DIR, "users_vault.json")
+            users_path = os.path.join(get_active_data_dir(), "users_vault.json")
             users = []
             if os.path.exists(users_path):
                 try:
@@ -6727,7 +6734,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             body = self.rfile.read(content_length).decode('utf-8')
             payload = json.loads(body)
             
-            tasks_path = os.path.join(DATA_DIR, "tasks_vault.json")
+            tasks_path = os.path.join(get_active_data_dir(), "tasks_vault.json")
             tasks = []
             if os.path.exists(tasks_path):
                 try:
@@ -6769,7 +6776,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             payload = json.loads(body)
             task_id = str(payload.get("id", "")).strip()
             
-            tasks_path = os.path.join(DATA_DIR, "tasks_vault.json")
+            tasks_path = os.path.join(get_active_data_dir(), "tasks_vault.json")
             tasks = []
             if os.path.exists(tasks_path):
                 try:
@@ -6821,7 +6828,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             new_status = str(payload.get("status", "Pending")).strip()
             new_assignee = payload.get("assigned_to")
             
-            tasks_path = os.path.join(DATA_DIR, "tasks_vault.json")
+            tasks_path = os.path.join(get_active_data_dir(), "tasks_vault.json")
             tasks = []
             if os.path.exists(tasks_path):
                 try:
@@ -6858,7 +6865,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             payload = json.loads(body)
             task_id = str(payload.get("id", "")).strip()
             
-            tasks_path = os.path.join(DATA_DIR, "tasks_vault.json")
+            tasks_path = os.path.join(get_active_data_dir(), "tasks_vault.json")
             tasks = []
             if os.path.exists(tasks_path):
                 try:
@@ -6889,7 +6896,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             body = self.rfile.read(content_length).decode('utf-8')
             payload = json.loads(body)
             
-            acc_path = os.path.join(DATA_DIR, "accounts_vault.json")
+            acc_path = os.path.join(get_active_data_dir(), "accounts_vault.json")
             txns = []
             if os.path.exists(acc_path):
                 try:
@@ -6937,7 +6944,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             payload = json.loads(body)
             txn_id = str(payload.get("id", "")).strip()
             
-            acc_path = os.path.join(DATA_DIR, "accounts_vault.json")
+            acc_path = os.path.join(get_active_data_dir(), "accounts_vault.json")
             txns = []
             if os.path.exists(acc_path):
                 try:
@@ -6968,7 +6975,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             body = self.rfile.read(content_length).decode('utf-8')
             payload = json.loads(body)
             
-            sal_path = os.path.join(DATA_DIR, "salary_vault.json")
+            sal_path = os.path.join(get_active_data_dir(), "salary_vault.json")
             salaries = []
             if os.path.exists(sal_path):
                 try:
@@ -7018,7 +7025,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             sal_id = str(payload.get("id", "")).strip()
             new_status = str(payload.get("status", "Paid")).strip()
             
-            sal_path = os.path.join(DATA_DIR, "salary_vault.json")
+            sal_path = os.path.join(get_active_data_dir(), "salary_vault.json")
             salaries = []
             if os.path.exists(sal_path):
                 try:
@@ -7053,7 +7060,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             payload = json.loads(body)
             sal_id = str(payload.get("id", "")).strip()
             
-            sal_path = os.path.join(DATA_DIR, "salary_vault.json")
+            sal_path = os.path.join(get_active_data_dir(), "salary_vault.json")
             salaries = []
             if os.path.exists(sal_path):
                 try:
@@ -7083,7 +7090,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             content_length = int(self.headers.get('Content-Length', 0))
             body = self.rfile.read(content_length).decode('utf-8')
             rec = json.loads(body)
-            fpath = os.path.join(DATA_DIR, "attendance_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "attendance_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -7109,7 +7116,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             body = self.rfile.read(content_length).decode('utf-8')
             rec = json.loads(body)
             target_id = str(rec.get("id") or "").strip().upper()
-            fpath = os.path.join(DATA_DIR, "invoices_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "invoices_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -7136,7 +7143,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             rec = json.loads(body)
             target_id = str(rec.get("id") or "").strip()
             target_title = str(rec.get("title") or "").strip().lower()
-            fpath = os.path.join(DATA_DIR, "meetings_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "meetings_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -7168,7 +7175,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             content_length = int(self.headers.get('Content-Length', 0))
             body = self.rfile.read(content_length).decode('utf-8')
             rec = json.loads(body)
-            fpath = os.path.join(DATA_DIR, "invoices_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "invoices_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -7217,7 +7224,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             doc_id = str(req_data.get("id") or "").strip()
             design_style = req_data.get("design_style")
             custom_instructions = req_data.get("custom_instructions")
-            fpath = os.path.join(DATA_DIR, "invoices_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "invoices_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -7260,7 +7267,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             content_length = int(self.headers.get('Content-Length', 0))
             body = self.rfile.read(content_length).decode('utf-8')
             cfg = json.loads(body)
-            fpath = os.path.join(DATA_DIR, "company_settings.json")
+            fpath = os.path.join(get_active_data_dir(), "company_settings.json")
             try:
                 with open(fpath, "w", encoding="utf-8") as f:
                     json.dump(cfg, f, ensure_ascii=False, indent=2)
@@ -7276,7 +7283,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             content_length = int(self.headers.get('Content-Length', 0))
             body = self.rfile.read(content_length).decode('utf-8')
             rec = json.loads(body)
-            fpath = os.path.join(DATA_DIR, "tickets_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "tickets_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -7302,7 +7309,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             content_length = int(self.headers.get('Content-Length', 0))
             body = self.rfile.read(content_length).decode('utf-8')
             data = json.loads(body)
-            fpath = os.path.join(DATA_DIR, "tickets_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "tickets_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -7330,7 +7337,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             content_length = int(self.headers.get('Content-Length', 0))
             body = self.rfile.read(content_length).decode('utf-8')
             rec = json.loads(body)
-            fpath = os.path.join(DATA_DIR, "meetings_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "meetings_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -7362,7 +7369,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             content_length = int(self.headers.get('Content-Length', 0))
             body = self.rfile.read(content_length).decode('utf-8')
             rec = json.loads(body)
-            fpath = os.path.join(DATA_DIR, "reminders_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "reminders_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -7388,7 +7395,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             content_length = int(self.headers.get('Content-Length', 0))
             body = self.rfile.read(content_length).decode('utf-8')
             data = json.loads(body)
-            fpath = os.path.join(DATA_DIR, "reminders_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "reminders_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -7414,7 +7421,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             content_length = int(self.headers.get('Content-Length', 0))
             body = self.rfile.read(content_length).decode('utf-8')
             data = json.loads(body)
-            fpath = os.path.join(DATA_DIR, "contracts_vault.json")
+            fpath = os.path.join(get_active_data_dir(), "contracts_vault.json")
             items = []
             if os.path.exists(fpath):
                 try:
@@ -8188,7 +8195,7 @@ def start_server():
     # Initialize background Google Sheets 2-way sync
     if start_periodic_sheets_sync:
         DATA_DIR = os.path.dirname(os.path.abspath(__file__))
-        vault_path = os.path.join(DATA_DIR, "clients_vault.json")
+        vault_path = os.path.join(get_active_data_dir(), "clients_vault.json")
         try:
             if pull_all_vaults_from_sheet:
                 threading.Thread(target=pull_all_vaults_from_sheet, args=(DATA_DIR,), daemon=True).start()
