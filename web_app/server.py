@@ -7706,7 +7706,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 res, http_err = execute_gemini_request_with_failover(payload)
                 if http_err:
                     err_code, err_text = http_err
-                    raise urllib.error.HTTPError(c_url if 'c_url' in locals() else url, err_code, err_text, {}, None)
+                    raise urllib.error.HTTPError(c_url if 'c_url' in locals() else '', err_code, err_text, {}, None)
 
                 cand = res["candidates"][0]["content"]
 
