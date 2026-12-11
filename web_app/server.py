@@ -97,6 +97,27 @@ _active_user_dir = contextvars.ContextVar("active_user_dir", default=None)
 def get_active_data_dir():
     return _active_user_dir.get() or DATA_DIR
 
+def read_vault_direct_from_sheet(tab_name, user_dir=None):
+    try:
+        udir = user_dir or get_active_data_dir()
+        cfg_p = os.path.join(udir, "google_user_sheet.json")
+        if not os.path.exists(cfg_p):
+            return None
+        sid = json.load(open(cfg_p, "r", encoding="utf-8")).get("sheet_id")
+        tok_p = os.path.join(udir, "google_token.json")
+        if not os.path.exists(tok_p):
+            tok_p = GOOGLE_TOKEN_FILE
+        if not sid or not os.path.exists(tok_p):
+            return None
+        creds = Credentials.from_authorized_user_file(tok_p, GOOGLE_SCOPES)
+        from googleapiclient.discovery import build
+        sheets = build("sheets", "v4", credentials=creds)
+        res = sheets.spreadsheets().values().get(spreadsheetId=sid, range=f"{tab_name}!A:B").execute()
+        vals = res.get("values", [])
+        return [json.loads(r[1]) for r in vals[1:] if len(r) >= 2 and r[1]]
+    except Exception:
+        return None
+
 def get_user_data_dir_from_headers(headers):
     try:
         cookie = headers.get("Cookie", "") if headers else ""
@@ -5812,13 +5833,15 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            clients = []
-            if os.path.exists(os.path.join(get_active_data_dir(), "clients_vault.json")):
-                try:
-                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "r", encoding="utf-8") as f:
-                        clients = json.load(f)
-                except:
-                    pass
+            clients = read_vault_direct_from_sheet("CRM_Clients")
+            if clients is None:
+                clients = []
+                if os.path.exists(os.path.join(get_active_data_dir(), "clients_vault.json")):
+                    try:
+                        with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "r", encoding="utf-8") as f:
+                            clients = json.load(f)
+                    except:
+                        pass
             self.wfile.write(json.dumps(clients).encode("utf-8"))
             return
         elif self.path == "/api/staff":
