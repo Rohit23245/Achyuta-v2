@@ -92,7 +92,22 @@ GOOGLE_SCOPES = [
     'openid'
 ]
 
-def ensure_user_google_sheet_and_backup(creds):
+def get_user_data_dir_from_headers(headers):
+    try:
+        cookie = headers.get("Cookie", "") if headers else ""
+        for part in cookie.split(";"):
+            k, _, v = part.strip().partition("=")
+            if k == "achyuta_user" and v:
+                safe = re.sub(r"[^a-zA-Z0-9_.-]", "_", urllib.parse.unquote(v).lower())
+                udir = os.path.join(DATA_DIR, "users", safe)
+                os.makedirs(udir, exist_ok=True)
+                return udir
+    except Exception:
+        pass
+    return DATA_DIR
+
+def ensure_user_google_sheet_and_backup(creds, user_dir=None):
+    target_dir = user_dir or DATA_DIR
     try:
         from googleapiclient.discovery import build
         from googleapiclient.http import MediaInMemoryUpload
