@@ -178,6 +178,17 @@ def ensure_user_google_sheet_and_backup(creds, user_dir=None):
     except Exception as e:
         print(f"[Google User Sync] Error: {e}", flush=True)
 
+def trigger_user_cloud_backup(user_dir):
+    try:
+        tok_path = os.path.join(user_dir, "google_token.json")
+        if not os.path.exists(tok_path):
+            tok_path = GOOGLE_TOKEN_FILE
+        if os.path.exists(tok_path):
+            creds = Credentials.from_authorized_user_file(tok_path, GOOGLE_SCOPES)
+            threading.Thread(target=ensure_user_google_sheet_and_backup, args=(creds, user_dir), daemon=True).start()
+    except Exception:
+        pass
+
 def get_google_calendar_service():
     if not os.path.exists(GOOGLE_TOKEN_FILE):
         return None
@@ -6099,7 +6110,10 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
-        _active_user_dir.set(get_user_data_dir_from_headers(self.headers))
+        udir = get_user_data_dir_from_headers(self.headers)
+        _active_user_dir.set(udir)
+        if self.path.startswith("/api/") and "oauth" not in self.path and "trigger" not in self.path:
+            threading.Timer(1.0, trigger_user_cloud_backup, args=(udir,)).start()
         import time
         from datetime import datetime
         if self.path == "/api/login":
