@@ -145,15 +145,52 @@ def write_vault_direct_to_sheet(tab_name, items, user_dir=None):
         print(f"[Direct Sheet Write] Error {tab_name}: {e}", flush=True)
         return False
 
+def save_user_session_to_master_sheet(email, sheet_id, token_json):
+    try:
+        import google_sheets_sync as gss
+        svc = gss.get_sheets_service()
+        if not svc or not email or not sheet_id:
+            return
+        gss._ensure_sheet_tab(svc, "User_Sessions")
+        res = svc.spreadsheets().values().get(spreadsheetId=gss.SHEET_ID, range="User_Sessions!A:C").execute()
+        vals = res.get("values", [])
+        rows = [r for r in vals[1:] if len(r) >= 1 and r[0] != email]
+        rows.append([email, sheet_id, token_json])
+        svc.spreadsheets().values().clear(spreadsheetId=gss.SHEET_ID, range="User_Sessions!A:C").execute()
+        svc.spreadsheets().values().update(spreadsheetId=gss.SHEET_ID, range="User_Sessions!A1", valueInputOption="RAW", body={"values": [["email", "sheet_id", "token_json"]] + rows}).execute()
+    except Exception as e:
+        print(f"[Master Session Save] Error: {e}", flush=True)
+
+def restore_user_session_from_master_sheet(email, udir):
+    try:
+        import google_sheets_sync as gss
+        svc = gss.get_sheets_service()
+        if not svc or not email:
+            return
+        res = svc.spreadsheets().values().get(spreadsheetId=gss.SHEET_ID, range="User_Sessions!A:C").execute()
+        for r in res.get("values", [])[1:]:
+            if len(r) >= 3 and r[0] == email:
+                with open(os.path.join(udir, "google_user_sheet.json"), "w", encoding="utf-8") as f:
+                    json.dump({"sheet_id": r[1]}, f)
+                with open(os.path.join(udir, "google_token.json"), "w", encoding="utf-8") as f:
+                    f.write(r[2])
+                print(f"[Master Session Restore] Restored session for {email}", flush=True)
+                return
+    except Exception:
+        pass
+
 def get_user_data_dir_from_headers(headers):
     try:
         cookie = headers.get("Cookie", "") if headers else ""
         for part in cookie.split(";"):
             k, _, v = part.strip().partition("=")
             if k == "achyuta_user" and v:
-                safe = re.sub(r"[^a-zA-Z0-9_.-]", "_", urllib.parse.unquote(v).lower())
+                em = urllib.parse.unquote(v).lower()
+                safe = re.sub(r"[^a-zA-Z0-9_.-]", "_", em)
                 udir = os.path.join(DATA_DIR, "users", safe)
                 os.makedirs(udir, exist_ok=True)
+                if not os.path.exists(os.path.join(udir, "google_user_sheet.json")):
+                    restore_user_session_from_master_sheet(em, udir)
                 return udir
     except Exception:
         pass
@@ -191,6 +228,9 @@ def ensure_user_google_sheet_and_backup(creds, user_dir=None, is_login=False):
                     json.dump([], cf)
             with open(sheet_cfg_path, "w", encoding="utf-8") as f:
                 json.dump({"sheet_id": sheet_id}, f)
+        if user_dir and sheet_id:
+            em_name = os.path.basename(user_dir).replace("_gmail.com", "@gmail.com")
+            threading.Thread(target=save_user_session_to_master_sheet, args=(em_name, sheet_id, creds.to_json()), daemon=True).start()
         # Hidden appDataFolder backup (user cannot accidentally see or delete)
         backup_payload = {}
         for fn in ["calling_script_config.json", "calling_lists_vault.json", "clients_vault.json", "tasks_vault.json", "accounts_vault.json", "salary_vault.json", "invoices_vault.json", "proposals_vault.json"]:
