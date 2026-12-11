@@ -111,7 +111,7 @@ def get_user_data_dir_from_headers(headers):
         pass
     return DATA_DIR
 
-def ensure_user_google_sheet_and_backup(creds, user_dir=None):
+def ensure_user_google_sheet_and_backup(creds, user_dir=None, is_login=False):
     target_dir = user_dir or DATA_DIR
     try:
         from googleapiclient.discovery import build
@@ -145,7 +145,7 @@ def ensure_user_google_sheet_and_backup(creds, user_dir=None):
                 json.dump({"sheet_id": sheet_id}, f)
         # Hidden appDataFolder backup (user cannot accidentally see or delete)
         backup_payload = {}
-        for fn in ["calling_script_config.json", "calling_lists_vault.json", "clients_vault.json", "tasks_vault.json"]:
+        for fn in ["calling_script_config.json", "calling_lists_vault.json", "clients_vault.json", "tasks_vault.json", "accounts_vault.json", "salary_vault.json", "invoices_vault.json", "proposals_vault.json"]:
             fp = os.path.join(get_active_data_dir(), fn)
             if os.path.exists(fp):
                 try:
@@ -159,7 +159,7 @@ def ensure_user_google_sheet_and_backup(creds, user_dir=None):
             os.path.exists(os.path.join(target_dir, fn)) and os.path.getsize(os.path.join(target_dir, fn)) > 5
             for fn in ["calling_script_config.json", "calling_lists_vault.json", "clients_vault.json", "tasks_vault.json", "accounts_vault.json"]
         )
-        if app_files and not has_local_data:
+        if app_files and is_login:
             try:
                 raw_bak = drive.files().get_media(fileId=app_files[0]["id"]).execute()
                 bak_data = json.loads(raw_bak.decode("utf-8"))
@@ -5447,7 +5447,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                     if not os.path.exists(fp):
                         with open(fp, "w", encoding="utf-8") as cf:
                             json.dump([], cf)
-                threading.Thread(target=ensure_user_google_sheet_and_backup, args=(credentials, user_dir), daemon=True).start()
+                threading.Thread(target=ensure_user_google_sheet_and_backup, args=(credentials, user_dir, True), daemon=True).start()
 
                 # Seamless instant redirect back to meetings dashboard
                 self.send_response(302)
