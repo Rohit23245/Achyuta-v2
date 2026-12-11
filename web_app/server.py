@@ -189,7 +189,10 @@ def get_user_data_dir_from_headers(headers):
                 safe = re.sub(r"[^a-zA-Z0-9_.-]", "_", em)
                 udir = os.path.join(DATA_DIR, "users", safe)
                 os.makedirs(udir, exist_ok=True)
-                if not os.path.exists(os.path.join(udir, "google_user_sheet.json")):
+                flag_p = os.path.join(udir, "._session_checked")
+                if not os.path.exists(os.path.join(udir, "google_user_sheet.json")) and not os.path.exists(flag_p):
+                    with open(flag_p, "w") as ff:
+                        ff.write("1")
                     restore_user_session_from_master_sheet(em, udir)
                 return udir
     except Exception:
