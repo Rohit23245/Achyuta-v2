@@ -84,10 +84,60 @@ GOOGLE_TOKEN_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "to
 GOOGLE_SCOPES = [
     'https://www.googleapis.com/auth/calendar',
     'https://www.googleapis.com/auth/calendar.events',
+    'https://www.googleapis.com/auth/spreadsheets',
+    'https://www.googleapis.com/auth/drive.file',
+    'https://www.googleapis.com/auth/drive.appdata',
     'https://www.googleapis.com/auth/userinfo.profile',
     'https://www.googleapis.com/auth/userinfo.email',
     'openid'
 ]
+
+def ensure_user_google_sheet_and_backup(creds):
+    try:
+        from googleapiclient.discovery import build
+        from googleapiclient.http import MediaInMemoryUpload
+        drive = build('drive', 'v3', credentials=creds)
+        sheets = build('sheets', 'v4', credentials=creds)
+        sheet_cfg_path = os.path.join(DATA_DIR, "google_user_sheet.json")
+        sheet_id = None
+        if os.path.exists(sheet_cfg_path):
+            try:
+                sheet_id = json.load(open(sheet_cfg_path, "r", encoding="utf-8")).get("sheet_id")
+            except Exception:
+                sheet_id = None
+        if sheet_id:
+            try:
+                drive.files().get(fileId=sheet_id, fields="id,trashed").execute()
+            except Exception:
+                sheet_id = None
+        if not sheet_id:
+            res = drive.files().list(q="name='Achyuta CRM & Calling Data' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false", fields="files(id)").execute()
+            files = res.get("files", [])
+            if files:
+                sheet_id = files[0]["id"]
+            else:
+                sp = sheets.spreadsheets().create(body={"properties": {"title": "Achyuta CRM & Calling Data"}}, fields="spreadsheetId").execute()
+                sheet_id = sp.get("spreadsheetId")
+            with open(sheet_cfg_path, "w", encoding="utf-8") as f:
+                json.dump({"sheet_id": sheet_id}, f)
+        # Hidden appDataFolder backup (user cannot accidentally see or delete)
+        backup_payload = {}
+        for fn in ["calling_script_config.json", "calling_lists_vault.json", "clients_vault.json", "tasks_vault.json"]:
+            fp = os.path.join(DATA_DIR, fn)
+            if os.path.exists(fp):
+                try:
+                    backup_payload[fn] = json.load(open(fp, "r", encoding="utf-8"))
+                except Exception:
+                    pass
+        media = MediaInMemoryUpload(json.dumps(backup_payload, ensure_ascii=False).encode("utf-8"), mimetype="application/json")
+        app_files = drive.files().list(spaces="appDataFolder", q="name='achyuta_backup.json'", fields="files(id)").execute().get("files", [])
+        if app_files:
+            drive.files().update(fileId=app_files[0]["id"], media_body=media).execute()
+        else:
+            drive.files().create(body={"name": "achyuta_backup.json", "parents": ["appDataFolder"]}, media_body=media, fields="id").execute()
+        print(f"[Google User Sync] Sheet ready ({sheet_id}) + hidden appDataFolder backup updated.", flush=True)
+    except Exception as e:
+        print(f"[Google User Sync] Error: {e}", flush=True)
 
 def get_google_calendar_service():
     if not os.path.exists(GOOGLE_TOKEN_FILE):
@@ -5329,6 +5379,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
 
                 with open(GOOGLE_TOKEN_FILE, 'w', encoding='utf-8') as f:
                     f.write(credentials.to_json())
+                threading.Thread(target=ensure_user_google_sheet_and_backup, args=(credentials,), daemon=True).start()
 
                 # Seamless instant redirect back to meetings dashboard
                 self.send_response(302)
