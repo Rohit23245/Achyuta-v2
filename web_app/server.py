@@ -234,6 +234,14 @@ def trigger_user_cloud_backup(user_dir):
         if os.path.exists(tok_path):
             creds = Credentials.from_authorized_user_file(tok_path, GOOGLE_SCOPES)
             threading.Thread(target=ensure_user_google_sheet_and_backup, args=(creds, user_dir), daemon=True).start()
+            c_path = os.path.join(user_dir, "clients_vault.json")
+            if os.path.exists(c_path):
+                try:
+                    c_items = json.load(open(c_path, "r", encoding="utf-8"))
+                    if isinstance(c_items, list):
+                        threading.Thread(target=write_vault_direct_to_sheet, args=("CRM_Clients", c_items, user_dir), daemon=True).start()
+                except Exception:
+                    pass
     except Exception:
         pass
 
