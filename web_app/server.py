@@ -278,9 +278,9 @@ DEFAULT_CALLING_SCRIPT_CONFIG = {
 }
 
 def get_campaigns_data():
-    if os.path.exists(CAMPAIGNS_PATH):
+    if os.path.exists(os.path.join(get_active_data_dir(), "campaigns_vault.json")):
         try:
-            with open(CAMPAIGNS_PATH, "r", encoding="utf-8") as f:
+            with open(os.path.join(get_active_data_dir(), "campaigns_vault.json"), "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception:
             pass
@@ -297,7 +297,7 @@ def get_campaigns_data():
 
 def save_campaigns_data(data):
     try:
-        with open(CAMPAIGNS_PATH, "w", encoding="utf-8") as f:
+        with open(os.path.join(get_active_data_dir(), "campaigns_vault.json"), "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
         return True
     except Exception as e:
@@ -306,9 +306,9 @@ def save_campaigns_data(data):
 
 def get_calling_script_config():
     cfg = copy.deepcopy(DEFAULT_CALLING_SCRIPT_CONFIG)
-    if os.path.exists(CALLING_SCRIPT_CONFIG_PATH):
+    if os.path.exists(os.path.join(get_active_data_dir(), "calling_script_config.json")):
         try:
-            with open(CALLING_SCRIPT_CONFIG_PATH, "r", encoding="utf-8") as f:
+            with open(os.path.join(get_active_data_dir(), "calling_script_config.json"), "r", encoding="utf-8") as f:
                 saved = json.load(f)
                 if isinstance(saved, dict):
                     cfg.update(saved)
@@ -321,7 +321,7 @@ def save_calling_script_config(data):
         current = get_calling_script_config()
         if isinstance(data, dict):
             current.update(data)
-        with open(CALLING_SCRIPT_CONFIG_PATH, "w", encoding="utf-8") as f:
+        with open(os.path.join(get_active_data_dir(), "calling_script_config.json"), "w", encoding="utf-8") as f:
             json.dump(current, f, indent=2, ensure_ascii=False)
         return True
     except Exception as e:
@@ -463,9 +463,9 @@ def generate_vobiz_digits_xml(digits, customer_name="Rohit"):
 </Response>"""
 
 def init_call_logs_vault():
-    if not os.path.exists(CALL_LOGS_PATH):
+    if not os.path.exists(os.path.join(get_active_data_dir(), "call_logs_vault.json")):
         try:
-            with open(CALL_LOGS_PATH, "w", encoding="utf-8") as f:
+            with open(os.path.join(get_active_data_dir(), "call_logs_vault.json"), "w", encoding="utf-8") as f:
                 json.dump([], f, indent=2)
         except: pass
 
@@ -548,9 +548,9 @@ def get_ai_call_logs_data():
     
     # Read locally initiated calls to preserve customer name / custom notes
     local_logs = []
-    if os.path.exists(CALL_LOGS_PATH):
+    if os.path.exists(os.path.join(get_active_data_dir(), "call_logs_vault.json")):
         try:
-            with open(CALL_LOGS_PATH, "r", encoding="utf-8") as f:
+            with open(os.path.join(get_active_data_dir(), "call_logs_vault.json"), "r", encoding="utf-8") as f:
                 local_logs = json.load(f)
         except Exception:
             local_logs = []
@@ -778,7 +778,7 @@ def trigger_ai_outbound_call(phone, customer_name="Customer", custom_message="",
                 "notes": "Outbound AI Call queued via Vobiz Telephony"
             }
             logs.insert(0, new_log)
-            with open(CALL_LOGS_PATH, "w", encoding="utf-8") as f:
+            with open(os.path.join(get_active_data_dir(), "call_logs_vault.json"), "w", encoding="utf-8") as f:
                 json.dump(logs, f, indent=2)
 
             return True, "Calling initiated successfully via Vobiz AI", res
@@ -1214,9 +1214,9 @@ def execute_agent_database_operation(prompt):
 
         with file_lock:
             clients = []
-            if os.path.exists(CLIENTS_VAULT_PATH):
+            if os.path.exists(os.path.join(get_active_data_dir(), "clients_vault.json")):
                 try:
-                    with open(CLIENTS_VAULT_PATH, "r", encoding="utf-8") as f:
+                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "r", encoding="utf-8") as f:
                         clients = json.load(f)
                 except: pass
 
@@ -1232,7 +1232,7 @@ def execute_agent_database_operation(prompt):
             }
             clients.insert(0, new_client)
             try:
-                with open(CLIENTS_VAULT_PATH, "w", encoding="utf-8") as f:
+                with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "w", encoding="utf-8") as f:
                     json.dump(clients, f, ensure_ascii=False, indent=2)
             except Exception as e:
                 return False, f"Failed writing to vault: {e}", None
@@ -1243,9 +1243,9 @@ def execute_agent_database_operation(prompt):
     elif is_client and is_delete:
         with file_lock:
             clients = []
-            if os.path.exists(CLIENTS_VAULT_PATH):
+            if os.path.exists(os.path.join(get_active_data_dir(), "clients_vault.json")):
                 try:
-                    with open(CLIENTS_VAULT_PATH, "r", encoding="utf-8") as f:
+                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "r", encoding="utf-8") as f:
                         clients = json.load(f)
                 except: pass
 
@@ -1254,7 +1254,7 @@ def execute_agent_database_operation(prompt):
             if bool(re.search(r'\b(all|saare|sare|pure|poore|sab|empty|clear)\b', p, re.IGNORECASE)):
                 clients = []
                 try:
-                    with open(CLIENTS_VAULT_PATH, "w", encoding="utf-8") as f:
+                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "w", encoding="utf-8") as f:
                         json.dump(clients, f, ensure_ascii=False, indent=2)
                 except: pass
                 return True, f"All {orig_count} clients have been permanently removed from your Client Vault.", {"action": "all_clients_deleted", "count": orig_count}
@@ -1270,7 +1270,7 @@ def execute_agent_database_operation(prompt):
 
             if len(clients) < orig_count:
                 try:
-                    with open(CLIENTS_VAULT_PATH, "w", encoding="utf-8") as f:
+                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "w", encoding="utf-8") as f:
                         json.dump(clients, f, ensure_ascii=False, indent=2)
                 except: pass
                 return True, "The specified client entry has been permanently deleted from your Client Vault.", {"action": "client_deleted"}
@@ -1297,9 +1297,9 @@ def execute_agent_database_operation(prompt):
 
         with file_lock:
             clients = []
-            if os.path.exists(CLIENTS_VAULT_PATH):
+            if os.path.exists(os.path.join(get_active_data_dir(), "clients_vault.json")):
                 try:
-                    with open(CLIENTS_VAULT_PATH, "r", encoding="utf-8") as f:
+                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "r", encoding="utf-8") as f:
                         clients = json.load(f)
                 except: pass
 
@@ -1328,7 +1328,7 @@ def execute_agent_database_operation(prompt):
                         target_client["name"] = new_c_name
                         target_client["last_contact"] = "Just now"
                         try:
-                            with open(CLIENTS_VAULT_PATH, "w", encoding="utf-8") as f:
+                            with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "w", encoding="utf-8") as f:
                                 json.dump(clients, f, ensure_ascii=False, indent=2)
                         except: pass
                         return True, f"Client ({target_client.get('phone')}) ka naam '{old_name}' se badal kar '{new_c_name}' kar diya gaya hai.", {"action": "client_updated", "client": target_client}
@@ -1339,7 +1339,7 @@ def execute_agent_database_operation(prompt):
                     target_client["status"] = new_status
                     target_client["last_contact"] = "Just now"
                     try:
-                        with open(CLIENTS_VAULT_PATH, "w", encoding="utf-8") as f:
+                        with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "w", encoding="utf-8") as f:
                             json.dump(clients, f, ensure_ascii=False, indent=2)
                     except: pass
                     return True, f"Client '{target_client.get('name')}' ({target_client.get('phone')}) ka status '{old_st}' se badal kar '{new_status}' kar diya gaya hai.", {"action": "client_updated", "client": target_client}
@@ -2128,7 +2128,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         raw_phone = str(func_args.get("phone") or "Pending").strip()
         status = str(func_args.get("status") or "New Lead").strip()
 
-        clients = read_vault(CLIENTS_VAULT_PATH)
+        clients = read_vault(os.path.join(get_active_data_dir(), "clients_vault.json"))
         norm_p = normalize_phone(raw_phone)
         existing = next((c for c in clients if c.get("phone") and normalize_phone(c.get("phone")) == norm_p), None) if norm_p else None
         if existing:
@@ -2147,7 +2147,7 @@ def resolve_gemini_tool_call(func_name, func_args):
             "last_contact": "Just now"
         }
         clients.insert(0, new_c)
-        write_vault(CLIENTS_VAULT_PATH, clients)
+        write_vault(os.path.join(get_active_data_dir(), "clients_vault.json"), clients)
         if push_client_to_sheet_async:
             push_client_to_sheet_async(new_c)
         return {
@@ -2163,7 +2163,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         if not contacts:
             return {"success": False, "error": "No contacts provided for bulk addition."}
 
-        clients = read_vault(CLIENTS_VAULT_PATH)
+        clients = read_vault(os.path.join(get_active_data_dir(), "clients_vault.json"))
         added = []
         for c in contacts:
             raw_p = str(c.get("phone") or "").strip()
@@ -2179,7 +2179,7 @@ def resolve_gemini_tool_call(func_name, func_args):
                 clients.insert(0, new_entry)
                 added.append(new_entry)
 
-        write_vault(CLIENTS_VAULT_PATH, clients)
+        write_vault(os.path.join(get_active_data_dir(), "clients_vault.json"), clients)
         if push_client_to_sheet_async:
             for item in added:
                 push_client_to_sheet_async(item)
@@ -2199,7 +2199,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         new_status = func_args.get("new_status")
         notes = func_args.get("notes")
 
-        clients = read_vault(CLIENTS_VAULT_PATH)
+        clients = read_vault(os.path.join(get_active_data_dir(), "clients_vault.json"))
         updated_client = None
         changes = []
         for c in clients:
@@ -2233,7 +2233,7 @@ def resolve_gemini_tool_call(func_name, func_args):
                 break
 
         if updated_client:
-            write_vault(CLIENTS_VAULT_PATH, clients)
+            write_vault(os.path.join(get_active_data_dir(), "clients_vault.json"), clients)
             change_summary = ", ".join(changes) if changes else "details update ho gaye hain"
             return {
                 "success": True,
@@ -2253,7 +2253,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         position = str(func_args.get("position") or "start").lower()
         target = str(func_args.get("phone_or_name") or "").strip().lower()
 
-        clients = read_vault(CLIENTS_VAULT_PATH)
+        clients = read_vault(os.path.join(get_active_data_dir(), "clients_vault.json"))
         orig_count = len(clients)
 
         if count is not None and int(count) > 0:
@@ -2264,7 +2264,7 @@ def resolve_gemini_tool_call(func_name, func_args):
             else:
                 removed_leads = clients[-del_n:]
                 clients = clients[:-del_n]
-            write_vault(CLIENTS_VAULT_PATH, clients)
+            write_vault(os.path.join(get_active_data_dir(), "clients_vault.json"), clients)
             return {
                 "success": True,
                 "action_executed": True,
@@ -2276,7 +2276,7 @@ def resolve_gemini_tool_call(func_name, func_args):
 
         if target == "all":
             clients = []
-            write_vault(CLIENTS_VAULT_PATH, clients)
+            write_vault(os.path.join(get_active_data_dir(), "clients_vault.json"), clients)
             return {
                 "success": True,
                 "action_executed": True,
@@ -2297,7 +2297,7 @@ def resolve_gemini_tool_call(func_name, func_args):
                 new_clients.append(c)
 
         if deleted_lead:
-            write_vault(CLIENTS_VAULT_PATH, new_clients)
+            write_vault(os.path.join(get_active_data_dir(), "clients_vault.json"), new_clients)
             return {
                 "success": True,
                 "action_executed": True,
@@ -2310,7 +2310,7 @@ def resolve_gemini_tool_call(func_name, func_args):
     elif func_name == "search_crm_database":
         query = str(func_args.get("query") or "").strip().lower()
         status_filter = str(func_args.get("status") or "").strip().lower()
-        clients = read_vault(CLIENTS_VAULT_PATH)
+        clients = read_vault(os.path.join(get_active_data_dir(), "clients_vault.json"))
         results = []
         for c in clients:
             c_name = str(c.get("name") or "").lower()
@@ -2328,7 +2328,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         }
 
     elif func_name == "get_crm_vault_summary":
-        clients = read_vault(CLIENTS_VAULT_PATH)
+        clients = read_vault(os.path.join(get_active_data_dir(), "clients_vault.json"))
         new_count = len([c for c in clients if "new" in str(c.get("status") or "").lower()])
         followup_count = len([c for c in clients if "follow" in str(c.get("status") or "").lower()])
         interested_count = len([c for c in clients if "interest" in str(c.get("status") or "").lower()])
@@ -2344,7 +2344,7 @@ def resolve_gemini_tool_call(func_name, func_args):
 
     elif func_name == "get_recent_clients":
         limit = int(func_args.get("limit") or 5)
-        clients = read_vault(CLIENTS_VAULT_PATH)
+        clients = read_vault(os.path.join(get_active_data_dir(), "clients_vault.json"))
         return {
             "success": True,
             "action_executed": False,
@@ -2354,7 +2354,7 @@ def resolve_gemini_tool_call(func_name, func_args):
 
     elif func_name == "search_clients":
         q = str(func_args.get("query") or "").strip().lower()
-        clients = read_vault(CLIENTS_VAULT_PATH)
+        clients = read_vault(os.path.join(get_active_data_dir(), "clients_vault.json"))
         matches = [
             c for c in clients
             if q in str(c.get("name", "")).lower()
@@ -2383,7 +2383,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         category = str(func_args.get("category") or ("Staff Payments" if party else "General")).strip()
         payment_mode = str(func_args.get("payment_mode") or "UPI").strip().upper()
 
-        txns = read_vault(ACCOUNTS_VAULT_PATH)
+        txns = read_vault(os.path.join(get_active_data_dir(), "accounts_vault.json"))
         new_txn = {
             "id": f"TXN-{int(time.time()) % 10000}",
             "title": title,
@@ -2397,7 +2397,7 @@ def resolve_gemini_tool_call(func_name, func_args):
             "notes": f"Recorded by Achyuta AI at {datetime.now().strftime('%H:%M:%S')}"
         }
         txns.insert(0, new_txn)
-        write_vault(ACCOUNTS_VAULT_PATH, txns)
+        write_vault(os.path.join(get_active_data_dir(), "accounts_vault.json"), txns)
         return {
             "success": True,
             "action_executed": True,
@@ -2414,7 +2414,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         new_cat = func_args.get("new_category")
         new_mode = func_args.get("new_payment_mode")
 
-        txns = read_vault(ACCOUNTS_VAULT_PATH)
+        txns = read_vault(os.path.join(get_active_data_dir(), "accounts_vault.json"))
         target_txn = None
         for t in txns:
             if query == str(t.get("id", "")).lower() or query in str(t.get("title", "")).lower() or query in str(t.get("party", "")).lower():
@@ -2430,7 +2430,7 @@ def resolve_gemini_tool_call(func_name, func_args):
             if new_cat: target_txn["category"] = str(new_cat).strip()
             if new_mode: target_txn["payment_mode"] = str(new_mode).strip().upper()
 
-            write_vault(ACCOUNTS_VAULT_PATH, txns)
+            write_vault(os.path.join(get_active_data_dir(), "accounts_vault.json"), txns)
             return {
                 "success": True,
                 "action_executed": True,
@@ -2445,12 +2445,12 @@ def resolve_gemini_tool_call(func_name, func_args):
         target_title = str(func_args.get("title_or_party") or "").strip().lower()
         t_id = str(func_args.get("transaction_id") or "").strip().lower()
 
-        txns = read_vault(ACCOUNTS_VAULT_PATH)
+        txns = read_vault(os.path.join(get_active_data_dir(), "accounts_vault.json"))
         orig_count = len(txns)
 
         if t_id == "all":
             txns = []
-            write_vault(ACCOUNTS_VAULT_PATH, txns)
+            write_vault(os.path.join(get_active_data_dir(), "accounts_vault.json"), txns)
             return {"success": True, "action_executed": True, "action_type": "delete_financial_transaction", "message": "All financial transactions cleared from Accounts Ledger."}
 
         del_txn = None
@@ -2475,7 +2475,7 @@ def resolve_gemini_tool_call(func_name, func_args):
                 new_txns.append(t)
 
         if del_txn:
-            write_vault(ACCOUNTS_VAULT_PATH, new_txns)
+            write_vault(os.path.join(get_active_data_dir(), "accounts_vault.json"), new_txns)
             return {
                 "success": True,
                 "action_executed": True,
@@ -2488,7 +2488,7 @@ def resolve_gemini_tool_call(func_name, func_args):
     elif func_name == "get_financial_transactions":
         t_type = str(func_args.get("type") or "all").lower()
         limit = int(func_args.get("limit") or 5)
-        txns = read_vault(ACCOUNTS_VAULT_PATH)
+        txns = read_vault(os.path.join(get_active_data_dir(), "accounts_vault.json"))
         if t_type in ["income", "expense"]:
             txns = [t for t in txns if str(t.get("type", "")).lower() == t_type]
         return {
@@ -2508,7 +2508,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         client_name = str(func_args.get("client_name") or "").strip().title()
         due_date = str(func_args.get("due_date") or datetime.now().strftime("%Y-%m-%d")).strip()
 
-        tasks = read_vault(TASKS_VAULT_PATH)
+        tasks = read_vault(os.path.join(get_active_data_dir(), "tasks_vault.json"))
         new_task = {
             "id": f"TASK-{int(time.time()) % 10000}",
             "title": title,
@@ -2520,7 +2520,7 @@ def resolve_gemini_tool_call(func_name, func_args):
             "created_at": datetime.now().strftime("%Y-%m-%d %H:%M")
         }
         tasks.insert(0, new_task)
-        write_vault(TASKS_VAULT_PATH, tasks)
+        write_vault(os.path.join(get_active_data_dir(), "tasks_vault.json"), tasks)
         return {
             "success": True,
             "action_executed": True,
@@ -2537,7 +2537,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         new_status = func_args.get("status")
         new_due = func_args.get("due_date")
 
-        tasks = read_vault(TASKS_VAULT_PATH)
+        tasks = read_vault(os.path.join(get_active_data_dir(), "tasks_vault.json"))
         target_task = None
         for t in tasks:
             if query == str(t.get("id", "")).lower() or query in str(t.get("title", "")).lower() or query in str(t.get("assigned_to", "")).lower():
@@ -2551,7 +2551,7 @@ def resolve_gemini_tool_call(func_name, func_args):
             if new_status: target_task["status"] = str(new_status).strip().title()
             if new_due: target_task["due_date"] = str(new_due).strip()
 
-            write_vault(TASKS_VAULT_PATH, tasks)
+            write_vault(os.path.join(get_active_data_dir(), "tasks_vault.json"), tasks)
             return {
                 "success": True,
                 "action_executed": True,
@@ -2565,7 +2565,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         query = str(func_args.get("task_identifier") or "").strip().lower()
         new_status = str(func_args.get("new_status") or "Completed").strip().title()
 
-        tasks = read_vault(TASKS_VAULT_PATH)
+        tasks = read_vault(os.path.join(get_active_data_dir(), "tasks_vault.json"))
         target_task = None
         for t in tasks:
             if query == str(t.get("id", "")).lower() or query in str(t.get("title", "")).lower() or query in str(t.get("assigned_to", "")).lower():
@@ -2574,7 +2574,7 @@ def resolve_gemini_tool_call(func_name, func_args):
                 break
 
         if target_task:
-            write_vault(TASKS_VAULT_PATH, tasks)
+            write_vault(os.path.join(get_active_data_dir(), "tasks_vault.json"), tasks)
             return {
                 "success": True,
                 "action_executed": True,
@@ -2588,12 +2588,12 @@ def resolve_gemini_tool_call(func_name, func_args):
         t_id = str(func_args.get("task_id") or "").strip().lower()
         title_q = str(func_args.get("title_query") or "").strip().lower()
 
-        tasks = read_vault(TASKS_VAULT_PATH)
+        tasks = read_vault(os.path.join(get_active_data_dir(), "tasks_vault.json"))
         orig_count = len(tasks)
 
         if t_id == "all" or title_q in ["all", "saare", "sab", "clear"]:
             tasks = []
-            write_vault(TASKS_VAULT_PATH, tasks)
+            write_vault(os.path.join(get_active_data_dir(), "tasks_vault.json"), tasks)
             return {"success": True, "action_executed": True, "action_type": "delete_task", "message": f"All {orig_count} tasks have been cleared from the queue."}
 
         new_tasks = []
@@ -2609,7 +2609,7 @@ def resolve_gemini_tool_call(func_name, func_args):
                 new_tasks.append(t)
 
         if del_task:
-            write_vault(TASKS_VAULT_PATH, new_tasks)
+            write_vault(os.path.join(get_active_data_dir(), "tasks_vault.json"), new_tasks)
             return {
                 "success": True,
                 "action_executed": True,
@@ -2622,7 +2622,7 @@ def resolve_gemini_tool_call(func_name, func_args):
     elif func_name == "get_tasks":
         status_q = str(func_args.get("status") or "all").lower()
         limit = int(func_args.get("limit") or 5)
-        tasks = read_vault(TASKS_VAULT_PATH)
+        tasks = read_vault(os.path.join(get_active_data_dir(), "tasks_vault.json"))
         if status_q == "pending":
             tasks = [t for t in tasks if str(t.get("status", "")).lower() not in ["completed", "done", "approved"]]
         elif status_q == "completed":
@@ -2645,7 +2645,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         month = str(func_args.get("month") or datetime.now().strftime("%B %Y")).strip()
         mode = str(func_args.get("payment_mode") or "UPI").strip().upper()
 
-        salaries = read_vault(SALARY_VAULT_PATH)
+        salaries = read_vault(os.path.join(get_active_data_dir(), "salary_vault.json"))
         now_dt = datetime.now()
         new_record = {
             "id": f"SAL-{int(time.time()) % 10000}",
@@ -2664,7 +2664,7 @@ def resolve_gemini_tool_call(func_name, func_args):
             "notes": f"Disbursed via {mode}"
         }
         salaries.insert(0, new_record)
-        write_vault(SALARY_VAULT_PATH, salaries)
+        write_vault(os.path.join(get_active_data_dir(), "salary_vault.json"), salaries)
         return {
             "success": True,
             "action_executed": True,
@@ -2679,7 +2679,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         month = func_args.get("month")
         status = func_args.get("status")
 
-        salaries = read_vault(SALARY_VAULT_PATH)
+        salaries = read_vault(os.path.join(get_active_data_dir(), "salary_vault.json"))
         target = None
         for s in salaries:
             if staff in str(s.get("staff_name", "")).lower():
@@ -2696,7 +2696,7 @@ def resolve_gemini_tool_call(func_name, func_args):
                 except: pass
             if month: target["month"] = str(month).strip()
             if status: target["status"] = str(status).strip()
-            write_vault(SALARY_VAULT_PATH, salaries)
+            write_vault(os.path.join(get_active_data_dir(), "salary_vault.json"), salaries)
             return {
                 "success": True,
                 "action_executed": True,
@@ -2710,10 +2710,10 @@ def resolve_gemini_tool_call(func_name, func_args):
         staff = str(func_args.get("staff_name") or "").strip().lower()
         rec_id = str(func_args.get("record_id") or "").strip().lower()
 
-        salaries = read_vault(SALARY_VAULT_PATH)
+        salaries = read_vault(os.path.join(get_active_data_dir(), "salary_vault.json"))
         if staff in ["all", "sari", "sab", "all records", "everything", "*"] or rec_id in ["all", "sari", "sab", "*"]:
             total_count = len(salaries)
-            write_vault(SALARY_VAULT_PATH, [])
+            write_vault(os.path.join(get_active_data_dir(), "salary_vault.json"), [])
             return {
                 "success": True,
                 "action_executed": True,
@@ -2731,7 +2731,7 @@ def resolve_gemini_tool_call(func_name, func_args):
             new_salaries.append(s)
 
         if del_item:
-            write_vault(SALARY_VAULT_PATH, new_salaries)
+            write_vault(os.path.join(get_active_data_dir(), "salary_vault.json"), new_salaries)
             return {
                 "success": True,
                 "action_executed": True,
@@ -2743,7 +2743,7 @@ def resolve_gemini_tool_call(func_name, func_args):
     elif func_name == "get_salary_records":
         staff = str(func_args.get("staff_name") or "").strip().lower()
         limit = int(func_args.get("limit") or 5)
-        salaries = read_vault(SALARY_VAULT_PATH)
+        salaries = read_vault(os.path.join(get_active_data_dir(), "salary_vault.json"))
         if staff:
             salaries = [s for s in salaries if staff in str(s.get("staff_name", "")).lower()]
         return {
@@ -2772,7 +2772,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         inv_id_val = f"{prefix}{int(time.time()) % 10000}"
         route_name = "proposal" if is_proposal else "invoice"
         view_link = f"https://achyuta.smartbharattech.com/{route_name}/{inv_id_val}"
-        invoices = read_vault(INVOICES_VAULT_PATH)
+        invoices = read_vault(os.path.join(get_active_data_dir(), "invoices_vault.json"))
         new_inv = {
             "id": inv_id_val,
             "client_name": client_name,
@@ -2789,7 +2789,7 @@ def resolve_gemini_tool_call(func_name, func_args):
             new_inv, design_style=design_style, custom_instructions=custom_instructions
         )
         invoices.insert(0, new_inv)
-        write_vault(INVOICES_VAULT_PATH, invoices)
+        write_vault(os.path.join(get_active_data_dir(), "invoices_vault.json"), invoices)
         doc_label = "Proposal" if is_proposal else "Invoice"
         theme_note = f" (AI Custom Design: {theme_label})" if ai_ok and theme_label else ""
         return {
@@ -2813,7 +2813,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         design_style = func_args.get("design_style")
         custom_instructions = func_args.get("custom_instructions")
 
-        invoices = read_vault(INVOICES_VAULT_PATH)
+        invoices = read_vault(os.path.join(get_active_data_dir(), "invoices_vault.json"))
         target = None
         for inv in invoices:
             if query:
@@ -2860,7 +2860,7 @@ def resolve_gemini_tool_call(func_name, func_args):
                 if ai_ok and new_theme:
                     theme_label = new_theme
 
-            write_vault(INVOICES_VAULT_PATH, invoices)
+            write_vault(os.path.join(get_active_data_dir(), "invoices_vault.json"), invoices)
             return {
                 "success": True,
                 "action_executed": True,
@@ -2876,31 +2876,31 @@ def resolve_gemini_tool_call(func_name, func_args):
         target_type = str(func_args.get("target_type") or "").strip().lower()
         client = str(func_args.get("client_name") or "").strip().lower()
 
-        invoices = read_vault(INVOICES_VAULT_PATH)
+        invoices = read_vault(os.path.join(get_active_data_dir(), "invoices_vault.json"))
 
         if func_name == "delete_invoice" and inv_id in ["all", "all_invoices", "everything", "sab", "sare", "sari", "*"]:
-            write_vault(INVOICES_VAULT_PATH, [])
+            write_vault(os.path.join(get_active_data_dir(), "invoices_vault.json"), [])
             return {"success": True, "action_executed": True, "action_type": "delete_invoice", "message": "Sabhi invoices ko record se permanently delete kar diya gaya hai."}
 
         # Handling deletion of ALL proposals / quotations
         if func_name == "delete_proposal" and inv_id in ["all", "all_proposals", "everything", "sab", "sare", "sari", "*"]:
             remaining = [i for i in invoices if str(i.get("type", "")).lower() != "quotation" and not str(i.get("id", "")).upper().startswith("PROP-") and not str(i.get("id", "")).upper().startswith("QUO-")]
-            write_vault(INVOICES_VAULT_PATH, remaining)
+            write_vault(os.path.join(get_active_data_dir(), "invoices_vault.json"), remaining)
             return {"success": True, "action_executed": True, "action_type": "delete_proposal", "message": "Sabhi proposals aur quotations ko record se permanently delete kar diya gaya hai."}
 
         if inv_id in ["all_proposals", "proposals", "quotations"]:
             remaining = [i for i in invoices if str(i.get("type", "")).lower() != "quotation" and not str(i.get("id", "")).upper().startswith("PROP-") and not str(i.get("id", "")).upper().startswith("QUO-")]
-            write_vault(INVOICES_VAULT_PATH, remaining)
+            write_vault(os.path.join(get_active_data_dir(), "invoices_vault.json"), remaining)
             return {"success": True, "action_executed": True, "action_type": "delete_proposal", "message": "Sabhi proposals aur quotations ko record se permanently delete kar diya gaya hai."}
 
         if inv_id in ["all_invoices", "invoices"]:
             remaining = [i for i in invoices if str(i.get("type", "")).lower() == "quotation" or str(i.get("id", "")).upper().startswith("PROP-") or str(i.get("id", "")).upper().startswith("QUO-")]
-            write_vault(INVOICES_VAULT_PATH, remaining)
+            write_vault(os.path.join(get_active_data_dir(), "invoices_vault.json"), remaining)
             return {"success": True, "action_executed": True, "action_type": "delete_invoice", "message": "Sabhi tax invoices ko record se delete kar diya gaya hai."}
 
         if inv_id == "all":
             invoices = []
-            write_vault(INVOICES_VAULT_PATH, invoices)
+            write_vault(os.path.join(get_active_data_dir(), "invoices_vault.json"), invoices)
             return {"success": True, "action_executed": True, "action_type": "delete_invoice", "message": "All invoices and proposals removed from vault."}
 
         new_invoices = []
@@ -2913,7 +2913,7 @@ def resolve_gemini_tool_call(func_name, func_args):
             new_invoices.append(inv)
 
         if del_inv:
-            write_vault(INVOICES_VAULT_PATH, new_invoices)
+            write_vault(os.path.join(get_active_data_dir(), "invoices_vault.json"), new_invoices)
             item_label = "Proposal" if (str(del_inv.get("type", "")).lower() == "quotation" or str(del_inv.get("id", "")).startswith("PROP-")) else "Invoice"
             return {
                 "success": True,
@@ -2926,7 +2926,7 @@ def resolve_gemini_tool_call(func_name, func_args):
     elif func_name == "get_invoices":
         status = str(func_args.get("status") or "all").lower()
         limit = int(func_args.get("limit") or 5)
-        invoices = read_vault(INVOICES_VAULT_PATH)
+        invoices = read_vault(os.path.join(get_active_data_dir(), "invoices_vault.json"))
         if status in ["paid", "pending"]:
             invoices = [i for i in invoices if str(i.get("status", "")).lower() == status]
         return {
@@ -3058,7 +3058,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         time_str = str(func_args.get("time") or "11:00 AM").strip()
         host = str(func_args.get("host") or "Administrator").strip().title()
 
-        meetings = read_vault(MEETINGS_VAULT_PATH)
+        meetings = read_vault(os.path.join(get_active_data_dir(), "meetings_vault.json"))
         real_meet_link = create_google_meet_event(title, f"Meeting with {client_name} scheduled via Achyuta AI")
         if not real_meet_link:
             real_meet_link = generate_standard_meet_link()
@@ -3074,7 +3074,7 @@ def resolve_gemini_tool_call(func_name, func_args):
             "meet_link": real_meet_link
         }
         meetings.insert(0, new_meet)
-        write_vault(MEETINGS_VAULT_PATH, meetings)
+        write_vault(os.path.join(get_active_data_dir(), "meetings_vault.json"), meetings)
         return {
             "success": True,
             "action_executed": True,
@@ -3090,7 +3090,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         new_title = func_args.get("new_title")
         new_link = func_args.get("meet_link")
 
-        meetings = read_vault(MEETINGS_VAULT_PATH)
+        meetings = read_vault(os.path.join(get_active_data_dir(), "meetings_vault.json"))
         target = None
         for m in meetings:
             if query in str(m.get("client_name", "")).lower() or query in str(m.get("title", "")).lower():
@@ -3102,7 +3102,7 @@ def resolve_gemini_tool_call(func_name, func_args):
             if new_time: target["time"] = str(new_time).strip()
             if new_title: target["title"] = str(new_title).strip().title()
             if new_link: target["meet_link"] = str(new_link).strip()
-            write_vault(MEETINGS_VAULT_PATH, meetings)
+            write_vault(os.path.join(get_active_data_dir(), "meetings_vault.json"), meetings)
             return {
                 "success": True,
                 "action_executed": True,
@@ -3114,12 +3114,12 @@ def resolve_gemini_tool_call(func_name, func_args):
 
     elif func_name == "delete_meeting":
         query = str(func_args.get("meeting_identifier") or "").strip().lower()
-        meetings = read_vault(MEETINGS_VAULT_PATH)
+        meetings = read_vault(os.path.join(get_active_data_dir(), "meetings_vault.json"))
         
         # Support clearing all / sari meetings
         if query in ["all", "sari", "sab", "all meetings", "everything", "*"]:
             total_count = len(meetings)
-            write_vault(MEETINGS_VAULT_PATH, [])
+            write_vault(os.path.join(get_active_data_dir(), "meetings_vault.json"), [])
             return {
                 "success": True,
                 "action_executed": True,
@@ -3137,7 +3137,7 @@ def resolve_gemini_tool_call(func_name, func_args):
             new_meetings.append(m)
 
         if del_meet:
-            write_vault(MEETINGS_VAULT_PATH, new_meetings)
+            write_vault(os.path.join(get_active_data_dir(), "meetings_vault.json"), new_meetings)
             return {
                 "success": True,
                 "action_executed": True,
@@ -3147,7 +3147,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         return {"success": False, "error": f"Meeting matching '{query}' not found."}
 
     elif func_name == "get_meetings":
-        meetings = read_vault(MEETINGS_VAULT_PATH)
+        meetings = read_vault(os.path.join(get_active_data_dir(), "meetings_vault.json"))
         return {
             "success": True,
             "meetings": meetings[:5],
@@ -3357,7 +3357,7 @@ def resolve_gemini_tool_call(func_name, func_args):
 
         recipient_phone = ""
         recipient_name = "Valued Client"
-        clients = read_vault(CLIENTS_VAULT_PATH)
+        clients = read_vault(os.path.join(get_active_data_dir(), "clients_vault.json"))
         for c in clients:
             c_phone = normalize_phone(c.get("phone") or "")
             c_name = str(c.get("name") or "").strip()
@@ -5786,9 +5786,9 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/json")
             self.end_headers()
             clients = []
-            if os.path.exists(CLIENTS_VAULT_PATH):
+            if os.path.exists(os.path.join(get_active_data_dir(), "clients_vault.json")):
                 try:
-                    with open(CLIENTS_VAULT_PATH, "r", encoding="utf-8") as f:
+                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "r", encoding="utf-8") as f:
                         clients = json.load(f)
                 except:
                     pass
@@ -6253,15 +6253,15 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 update_live_call_state(call_uuid, "ended", {"hangup_cause": hangup_cause, "bill_duration": duration})
                 # Immediately mark in call logs vault as completed
                 try:
-                    if os.path.exists(CALL_LOGS_PATH):
-                        with open(CALL_LOGS_PATH, "r", encoding="utf-8") as f:
+                    if os.path.exists(os.path.join(get_active_data_dir(), "call_logs_vault.json")):
+                        with open(os.path.join(get_active_data_dir(), "call_logs_vault.json"), "r", encoding="utf-8") as f:
                             logs = json.load(f)
                         for l in logs:
                             if l.get("call_uuid") == call_uuid:
                                 l["call_status"] = "Completed" if duration > 0 else "Ended"
                                 l["duration_seconds"] = duration
                                 break
-                        with open(CALL_LOGS_PATH, "w", encoding="utf-8") as f:
+                        with open(os.path.join(get_active_data_dir(), "call_logs_vault.json"), "w", encoding="utf-8") as f:
                             json.dump(logs, f, indent=2)
                 except Exception:
                     pass
@@ -6332,7 +6332,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             
             if matched:
                 try:
-                    with open(CALL_LOGS_PATH, "w", encoding="utf-8") as f:
+                    with open(os.path.join(get_active_data_dir(), "call_logs_vault.json"), "w", encoding="utf-8") as f:
                         json.dump(logs, f, indent=2)
                 except Exception as e:
                     pass
@@ -6367,7 +6367,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                     break
             
             try:
-                with open(CALL_LOGS_PATH, "w", encoding="utf-8") as f:
+                with open(os.path.join(get_active_data_dir(), "call_logs_vault.json"), "w", encoding="utf-8") as f:
                     json.dump(logs, f, indent=2)
             except:
                 pass
@@ -6491,9 +6491,9 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             new_client = json.loads(body)
             
             clients = []
-            if os.path.exists(CLIENTS_VAULT_PATH):
+            if os.path.exists(os.path.join(get_active_data_dir(), "clients_vault.json")):
                 try:
-                    with open(CLIENTS_VAULT_PATH, "r", encoding="utf-8") as f:
+                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "r", encoding="utf-8") as f:
                         clients = json.load(f)
                 except:
                     pass
@@ -6501,7 +6501,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             # Prepend newest lead
             clients.insert(0, new_client)
             try:
-                with open(CLIENTS_VAULT_PATH, "w", encoding="utf-8") as f:
+                with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "w", encoding="utf-8") as f:
                     json.dump(clients, f, ensure_ascii=False, indent=2)
             except:
                 pass
@@ -6522,9 +6522,9 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             phone_target = str(payload.get("original_phone") or payload.get("phone") or "").strip()
             
             clients = []
-            if os.path.exists(CLIENTS_VAULT_PATH):
+            if os.path.exists(os.path.join(get_active_data_dir(), "clients_vault.json")):
                 try:
-                    with open(CLIENTS_VAULT_PATH, "r", encoding="utf-8") as f:
+                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "r", encoding="utf-8") as f:
                         clients = json.load(f)
                 except:
                     pass
@@ -6541,7 +6541,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                     
             if updated:
                 try:
-                    with open(CLIENTS_VAULT_PATH, "w", encoding="utf-8") as f:
+                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "w", encoding="utf-8") as f:
                         json.dump(clients, f, ensure_ascii=False, indent=2)
                 except:
                     pass
@@ -6560,9 +6560,9 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             name_target = str(payload.get("name") or "").strip().lower()
             
             clients = []
-            if os.path.exists(CLIENTS_VAULT_PATH):
+            if os.path.exists(os.path.join(get_active_data_dir(), "clients_vault.json")):
                 try:
-                    with open(CLIENTS_VAULT_PATH, "r", encoding="utf-8") as f:
+                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "r", encoding="utf-8") as f:
                         clients = json.load(f)
                 except:
                     pass
@@ -6573,7 +6573,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             
             if deleted:
                 try:
-                    with open(CLIENTS_VAULT_PATH, "w", encoding="utf-8") as f:
+                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "w", encoding="utf-8") as f:
                         json.dump(clients, f, ensure_ascii=False, indent=2)
                 except:
                     pass
@@ -6591,9 +6591,9 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             new_leads = payload.get("clients", [])
             
             clients = []
-            if os.path.exists(CLIENTS_VAULT_PATH):
+            if os.path.exists(os.path.join(get_active_data_dir(), "clients_vault.json")):
                 try:
-                    with open(CLIENTS_VAULT_PATH, "r", encoding="utf-8") as f:
+                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "r", encoding="utf-8") as f:
                         clients = json.load(f)
                 except:
                     pass
@@ -6601,7 +6601,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             # Prepend all new leads
             clients = new_leads + clients
             try:
-                with open(CLIENTS_VAULT_PATH, "w", encoding="utf-8") as f:
+                with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "w", encoding="utf-8") as f:
                     json.dump(clients, f, ensure_ascii=False, indent=2)
             except:
                 pass
