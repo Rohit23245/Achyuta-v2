@@ -5291,7 +5291,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 self.end_headers()
                 return
         if urllib.parse.urlparse(self.path).path in ("/", "/index.html"):
-            file_path = os.path.join(get_active_data_dir(), "index.html")
+            file_path = os.path.join(DATA_DIR, "index.html")
             with open(file_path, "rb") as f:
                 content = f.read()
             self.send_response(200)
