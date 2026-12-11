@@ -228,9 +228,21 @@ CRM_VAULT_TABS = {
     "users_vault.json": "CRM_Users",
 }
 
+def _get_active_sheet_id():
+    try:
+        cfg_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "google_user_sheet.json")
+        if os.path.exists(cfg_p):
+            sid = json.load(open(cfg_p, "r", encoding="utf-8")).get("sheet_id")
+            if sid:
+                return sid
+    except Exception:
+        pass
+    return SHEET_ID
+
 def _ensure_sheet_tab(service, tab_name):
     try:
-        meta = service.spreadsheets().get(spreadsheetId=SHEET_ID).execute()
+        sid = _get_active_sheet_id()
+        meta = service.spreadsheets().get(spreadsheetId=sid).execute()
         titles = [s["properties"]["title"] for s in meta.get("sheets", [])]
         if tab_name not in titles:
             service.spreadsheets().batchUpdate(
@@ -288,7 +300,7 @@ def pull_all_vaults_from_sheet(web_app_dir):
             try:
                 _ensure_sheet_tab(service, tab_name)
                 res = service.spreadsheets().values().get(
-                    spreadsheetId=SHEET_ID, range=f"{tab_name}!A:B"
+                    spreadsheetId=_get_active_sheet_id(), range=f"{tab_name}!A:B"
                 ).execute()
                 vals = res.get("values", [])
                 if len(vals) >= 1:
