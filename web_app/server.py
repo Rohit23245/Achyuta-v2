@@ -5397,13 +5397,29 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
 
                 with open(GOOGLE_TOKEN_FILE, 'w', encoding='utf-8') as f:
                     f.write(credentials.to_json())
-                for clean_fn in ["accounts_vault.json", "salary_vault.json", "invoices_vault.json", "proposals_vault.json"]:
-                    with open(os.path.join(DATA_DIR, clean_fn), "w", encoding="utf-8") as cf:
-                        json.dump([], cf)
-                threading.Thread(target=ensure_user_google_sheet_and_backup, args=(credentials,), daemon=True).start()
+                user_email = ""
+                try:
+                    from googleapiclient.discovery import build
+                    oauth2 = build('oauth2', 'v2', credentials=credentials)
+                    user_email = (oauth2.userinfo().get().execute() or {}).get("email", "").lower()
+                except Exception:
+                    pass
+                user_dir = DATA_DIR
+                if user_email:
+                    safe_em = re.sub(r"[^a-zA-Z0-9_.-]", "_", user_email)
+                    user_dir = os.path.join(DATA_DIR, "users", safe_em)
+                    os.makedirs(user_dir, exist_ok=True)
+                for clean_fn in ["accounts_vault.json", "salary_vault.json", "invoices_vault.json", "proposals_vault.json", "clients_vault.json", "tasks_vault.json"]:
+                    fp = os.path.join(user_dir, clean_fn)
+                    if not os.path.exists(fp):
+                        with open(fp, "w", encoding="utf-8") as cf:
+                            json.dump([], cf)
+                threading.Thread(target=ensure_user_google_sheet_and_backup, args=(credentials, user_dir), daemon=True).start()
 
                 # Seamless instant redirect back to meetings dashboard
                 self.send_response(302)
+                if user_email:
+                    self.send_header('Set-Cookie', f'achyuta_user={urllib.parse.quote(user_email)}; Path=/; HttpOnly; SameSite=Lax')
                 self.send_header('Location', '/?tab=meetings')
                 self.end_headers()
             except Exception as e:
