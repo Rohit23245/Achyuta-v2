@@ -118,6 +118,33 @@ def read_vault_direct_from_sheet(tab_name, user_dir=None):
     except Exception:
         return None
 
+def write_vault_direct_to_sheet(tab_name, items, user_dir=None):
+    try:
+        udir = user_dir or get_active_data_dir()
+        cfg_p = os.path.join(udir, "google_user_sheet.json")
+        if not os.path.exists(cfg_p):
+            return False
+        sid = json.load(open(cfg_p, "r", encoding="utf-8")).get("sheet_id")
+        tok_p = os.path.join(udir, "google_token.json")
+        if not os.path.exists(tok_p):
+            tok_p = GOOGLE_TOKEN_FILE
+        if not sid or not os.path.exists(tok_p):
+            return False
+        creds = Credentials.from_authorized_user_file(tok_p, GOOGLE_SCOPES)
+        from googleapiclient.discovery import build
+        sheets = build("sheets", "v4", credentials=creds)
+        meta = sheets.spreadsheets().get(spreadsheetId=sid).execute()
+        titles = [s["properties"]["title"] for s in meta.get("sheets", [])]
+        if tab_name not in titles:
+            sheets.spreadsheets().batchUpdate(spreadsheetId=sid, body={"requests": [{"addSheet": {"properties": {"title": tab_name}}}]}).execute()
+        rows = [["id", "json_data"]] + [[str(it.get("id") or i) if isinstance(it, dict) else str(i), json.dumps(it, ensure_ascii=False)] for i, it in enumerate(items)]
+        sheets.spreadsheets().values().clear(spreadsheetId=sid, range=f"{tab_name}!A:B").execute()
+        sheets.spreadsheets().values().update(spreadsheetId=sid, range=f"{tab_name}!A1", valueInputOption="RAW", body={"values": rows}).execute()
+        return True
+    except Exception as e:
+        print(f"[Direct Sheet Write] Error {tab_name}: {e}", flush=True)
+        return False
+
 def get_user_data_dir_from_headers(headers):
     try:
         cookie = headers.get("Cookie", "") if headers else ""
