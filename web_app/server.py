@@ -118,9 +118,9 @@ def ensure_user_google_sheet_and_backup(creds):
             else:
                 sp = sheets.spreadsheets().create(body={"properties": {"title": "Achyuta CRM & Calling Data"}}, fields="spreadsheetId").execute()
                 sheet_id = sp.get("spreadsheetId")
-                for clean_fn in ["accounts_vault.json", "salary_vault.json", "invoices_vault.json", "proposals_vault.json"]:
-                    with open(os.path.join(DATA_DIR, clean_fn), "w", encoding="utf-8") as cf:
-                        json.dump([], cf)
+            for clean_fn in ["accounts_vault.json", "salary_vault.json", "invoices_vault.json", "proposals_vault.json"]:
+                with open(os.path.join(DATA_DIR, clean_fn), "w", encoding="utf-8") as cf:
+                    json.dump([], cf)
             with open(sheet_cfg_path, "w", encoding="utf-8") as f:
                 json.dump({"sheet_id": sheet_id}, f)
         # Hidden appDataFolder backup (user cannot accidentally see or delete)
