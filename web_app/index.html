@@ -4085,6 +4085,15 @@
       if (window.location.search.includes('tab=meetings')) {
         try { localStorage.setItem('achyuta_is_logged_in', 'true'); } catch (e) {}
       }
+      fetch('/api/google/status').then(r => r.json()).then(d => {
+        if (d && d.connected && d.email) {
+          const gName = d.name || d.email.split('@')[0];
+          currentUser = { name: gName, email: d.email, initial: gName.charAt(0).toUpperCase() };
+          ['sidebar-user-name', 'menu-user-name', 'mdm-host'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = gName; });
+          const em = document.getElementById('menu-user-email');
+          if (em) em.textContent = d.email;
+        }
+      }).catch(() => {});
       // Persistent Login: Check localStorage first, fallback to sessionStorage
       const isLoggedIn = localStorage.getItem('achyuta_is_logged_in') === 'true' || sessionStorage.getItem('achyuta_is_logged_in') === 'true';
       const savedUser = localStorage.getItem('achyuta_user_session');
