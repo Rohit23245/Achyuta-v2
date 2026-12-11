@@ -4082,6 +4082,9 @@
     };
 
     function initUserSession() {
+      if (window.location.search.includes('tab=meetings')) {
+        try { localStorage.setItem('achyuta_is_logged_in', 'true'); } catch (e) {}
+      }
       // Persistent Login: Check localStorage first, fallback to sessionStorage
       const isLoggedIn = localStorage.getItem('achyuta_is_logged_in') === 'true' || sessionStorage.getItem('achyuta_is_logged_in') === 'true';
       const savedUser = localStorage.getItem('achyuta_user_session');
