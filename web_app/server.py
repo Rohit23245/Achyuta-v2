@@ -5569,7 +5569,8 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             return
 
         elif self.path == "/api/google/status":
-            is_connected = os.path.exists(GOOGLE_TOKEN_FILE)
+            user_tok = os.path.join(get_active_data_dir(), "google_token.json")
+            is_connected = os.path.exists(user_tok) or os.path.exists(GOOGLE_TOKEN_FILE)
             user_email = ""
             user_name = ""
             user_photo = ""
