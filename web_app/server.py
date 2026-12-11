@@ -5918,15 +5918,18 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            clients = read_vault_direct_from_sheet("CRM_Clients")
-            if clients is None:
-                clients = []
-                if os.path.exists(os.path.join(get_active_data_dir(), "clients_vault.json")):
-                    try:
-                        with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "r", encoding="utf-8") as f:
-                            clients = json.load(f)
-                    except:
-                        pass
+            clients = []
+            c_path = os.path.join(get_active_data_dir(), "clients_vault.json")
+            if os.path.exists(c_path):
+                try:
+                    with open(c_path, "r", encoding="utf-8") as f:
+                        clients = json.load(f)
+                except:
+                    pass
+            if not clients:
+                sheet_clients = read_vault_direct_from_sheet("CRM_Clients")
+                if sheet_clients:
+                    clients = sheet_clients
             self.wfile.write(json.dumps(clients).encode("utf-8"))
             return
         elif self.path == "/api/staff":
