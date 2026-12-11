@@ -104,7 +104,7 @@ def get_user_data_dir_from_headers(headers):
             k, _, v = part.strip().partition("=")
             if k == "achyuta_user" and v:
                 safe = re.sub(r"[^a-zA-Z0-9_.-]", "_", urllib.parse.unquote(v).lower())
-                udir = os.path.join(get_active_data_dir(), "users", safe)
+                udir = os.path.join(DATA_DIR, "users", safe)
                 os.makedirs(udir, exist_ok=True)
                 return udir
     except Exception:
