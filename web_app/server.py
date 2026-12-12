@@ -487,9 +487,12 @@ def save_campaigns_data(data):
 
 def get_calling_script_config():
     cfg = copy.deepcopy(DEFAULT_CALLING_SCRIPT_CONFIG)
-    if os.path.exists(os.path.join(get_active_data_dir(), "calling_script_config.json")):
+    cfg_path = os.path.join(get_active_data_dir(), "calling_script_config.json")
+    if not os.path.exists(cfg_path):
+        cfg_path = os.path.join(DATA_DIR, "calling_script_config.json")
+    if os.path.exists(cfg_path):
         try:
-            with open(os.path.join(get_active_data_dir(), "calling_script_config.json"), "r", encoding="utf-8") as f:
+            with open(cfg_path, "r", encoding="utf-8") as f:
                 saved = json.load(f)
                 if isinstance(saved, dict):
                     cfg.update(saved)
