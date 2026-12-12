@@ -1148,6 +1148,21 @@ def execute_agent_database_operation(prompt):
                 "gateway_result": res
             }
 
+    # Fast Instant Execution: Add client by phone (even without name, e.g. "72999 92223 ise clints me add karo")
+    if re.search(r'\b(add|save|daal|dal|create)\b', p_lower) and re.search(r'\b(client|clients|clint|clints|lead|leads)\b', p_lower):
+        ph_m = re.search(r'(?<!\d)(\d[\d\s-]{8,12}\d)(?!\d)', p)
+        if ph_m:
+            digits = re.sub(r'\D', '', ph_m.group(1))
+            if len(digits) == 10:
+                res = execute_crm_tool("add_client", {
+                    "name": "New Lead",
+                    "phone": digits,
+                    "status": "New Lead",
+                    "notes": p
+                })
+                if res.get("success"):
+                    return True, res.get("message", f"Client 'New Lead' ({digits}) added."), {"action": "add_client"}
+
     # Fast Instant Execution: Meeting scheduling
     # e.g. "Nikhile ke saath meeting karni hai merring shedye kar do mere liye", "schedule meeting with Nikhil", "Nikhil ke sath meeting fix karo"
     is_explicit_task_request = bool(re.search(r'\b(task|kaam|assign)\b', p_lower))
