@@ -5400,7 +5400,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
 
         if self.path.startswith("/static/"):
             rel_path = self.path[8:].split('?')[0]
-            static_file = os.path.join(get_active_data_dir(), "static", rel_path)
+            static_file = os.path.join(DATA_DIR, "static", rel_path)
             if os.path.exists(static_file) and os.path.isfile(static_file):
                 self.send_response(200)
                 if static_file.endswith(".jpg") or static_file.endswith(".jpeg"):

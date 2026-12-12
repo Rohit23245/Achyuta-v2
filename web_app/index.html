@@ -4088,7 +4088,7 @@
       fetch('/api/google/status').then(r => r.json()).then(d => {
         if (d && d.connected && d.email) {
           const gName = d.name || d.email.split('@')[0];
-          currentUser = { name: gName, email: d.email, initial: gName.charAt(0).toUpperCase() };
+          currentUser = { name: gName, email: d.email, initial: gName.charAt(0).toUpperCase(), photo: d.photo || '' };
           ['sidebar-user-name', 'menu-user-name', 'mdm-host'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = gName; });
           const em = document.getElementById('menu-user-email');
           if (em) em.textContent = d.email;
@@ -4116,22 +4116,23 @@
 
     function applyUserSession() {
       const letter = (currentUser.initial || currentUser.name.charAt(0) || 'A').toUpperCase();
-      
+      const setAvatar = (el) => {
+        if (!el) return;
+        if (currentUser.photo) {
+          el.innerHTML = `<img src="${currentUser.photo}" alt="${letter}" class="w-full h-full object-cover rounded-full">`;
+        } else {
+          el.textContent = letter;
+        }
+      };
+
       // Update Sidebar Avatar
-      const sideAvatar = document.getElementById('sidebar-avatar');
-      if (sideAvatar) {
-        sideAvatar.textContent = letter;
-      }
+      setAvatar(document.getElementById('sidebar-avatar'));
 
       // Update Header Avatar
-      const headAvatar = document.getElementById('header-avatar');
-      if (headAvatar) {
-        headAvatar.textContent = letter;
-      }
+      setAvatar(document.getElementById('header-avatar'));
 
       // Update Profile Menu
-      const menuAvatar = document.getElementById('menu-avatar');
-      if (menuAvatar) menuAvatar.textContent = letter;
+      setAvatar(document.getElementById('menu-avatar'));
 
       const menuName = document.getElementById('menu-user-name');
       if (menuName) menuName.textContent = currentUser.name;
