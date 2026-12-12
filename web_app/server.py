@@ -149,6 +149,57 @@ def write_vault_direct_to_sheet(tab_name, items, user_dir=None):
     threading.Thread(target=_bg_write, daemon=True).start()
     return True
 
+def _get_any_drive_service():
+    try:
+        tok_p = os.path.join(get_active_data_dir(), "google_token.json")
+        if not os.path.exists(tok_p):
+            tok_p = GOOGLE_TOKEN_FILE
+        if not os.path.exists(tok_p):
+            return None
+        creds = Credentials.from_authorized_user_file(tok_p, GOOGLE_SCOPES)
+        from googleapiclient.discovery import build
+        return build("drive", "v3", credentials=creds, cache_discovery=False)
+    except Exception:
+        return None
+
+def backup_recording_to_drive(rec_path, filename):
+    def _bg_upload():
+        try:
+            drive = _get_any_drive_service()
+            if not drive or not os.path.exists(rec_path):
+                return
+            from googleapiclient.http import MediaFileUpload
+            q = f"name='rec_{filename}' and 'appDataFolder' in parents and trashed=false"
+            existing = drive.files().list(q=q, spaces="appDataFolder", fields="files(id)").execute().get("files", [])
+            media = MediaFileUpload(rec_path, mimetype="audio/wav", resumable=False)
+            if existing:
+                drive.files().update(fileId=existing[0]["id"], media_body=media).execute()
+            else:
+                drive.files().create(body={"name": f"rec_{filename}", "parents": ["appDataFolder"]}, media_body=media, fields="id").execute()
+            print(f"[Drive Recording] Uploaded {filename} to Google Drive!", flush=True)
+        except Exception as e:
+            print(f"[Drive Recording] Upload error {filename}: {e}", flush=True)
+    threading.Thread(target=_bg_upload, daemon=True).start()
+
+def restore_recording_from_drive(rec_id_clean, cache_dir):
+    try:
+        drive = _get_any_drive_service()
+        if not drive:
+            return None
+        q = f"name contains 'rec_{rec_id_clean}' and 'appDataFolder' in parents and trashed=false"
+        files = drive.files().list(q=q, spaces="appDataFolder", fields="files(id,name)").execute().get("files", [])
+        if not files:
+            return None
+        os.makedirs(cache_dir, exist_ok=True)
+        out_path = os.path.join(cache_dir, f"{rec_id_clean}.wav")
+        data = drive.files().get_media(fileId=files[0]["id"]).execute()
+        with open(out_path, "wb") as f:
+            f.write(data)
+        return out_path
+    except Exception as e:
+        print(f"[Drive Recording] Restore error {rec_id_clean}: {e}", flush=True)
+        return None
+
 def save_user_session_to_master_sheet(email, sheet_id, token_json):
     try:
         import google_sheets_sync as gss
@@ -4583,6 +4634,7 @@ def handle_vobiz_stream_ws(handler, query_params):
                     wf.setframerate(16000)
                     wf.writeframes(bytes(call_recording_pcm))
                 print(f"[Vobiz Stream] Saved 2-way call recording: {rec_path} ({len(call_recording_pcm)} bytes)", flush=True)
+                backup_recording_to_drive(rec_path, f"{call_id}.wav")
             except Exception as rec_err:
                 print(f"[Vobiz Stream] Recording save error: {rec_err}", flush=True)
         if call_id:
@@ -5666,9 +5718,17 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             logs = get_ai_call_logs_data()
             rec_dir = os.path.join(os.path.dirname(__file__), "recordings_cache")
             cached_files = os.listdir(rec_dir) if os.path.exists(rec_dir) else []
+            drive_rec_names = []
+            try:
+                drive = _get_any_drive_service()
+                if drive:
+                    d_files = drive.files().list(q="name contains 'rec_' and 'appDataFolder' in parents and trashed=false", spaces="appDataFolder", fields="files(name)").execute().get("files", [])
+                    drive_rec_names = [df["name"] for df in d_files]
+            except Exception:
+                pass
             for l in logs:
                 cid = str(l.get("call_uuid") or l.get("id") or "")
-                l["has_recording"] = bool(cid and any(cid in f for f in cached_files))
+                l["has_recording"] = bool(cid and (any(cid in f for f in cached_files) or any(cid in n for n in drive_rec_names)))
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
@@ -6121,7 +6181,15 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                         content_type = "audio/mpeg" if f.endswith(".mp3") else "audio/wav"
                         break
             
-            # 2. If not found in cache, only serve live_stream if explicitly requested (never fake sample)
+            # 2. If not found in cache, try restoring from Google Drive appDataFolder
+            if not target_file:
+                clean_id = rec_id.replace('.wav', '').replace('.mp3', '')
+                restored = restore_recording_from_drive(clean_id, cache_dir)
+                if restored and os.path.exists(restored):
+                    target_file = restored
+                    content_type = "audio/wav"
+
+            # 3. If still not found in cache, only serve live_stream if explicitly requested (never fake sample)
             if not target_file and "live_stream" in rec_id:
                 live_path = os.path.join(os.path.dirname(__file__), "live_stream_recording.wav")
                 if os.path.exists(live_path):
