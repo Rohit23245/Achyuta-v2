@@ -4507,7 +4507,7 @@ def handle_vobiz_stream_ws(handler, query_params):
                                         pass
                         threading.Thread(target=_prewarm_flows, daemon=True).start()
                     if greeting_pcm:
-                        bot_playback_until = time.time() + (len(greeting_pcm) / 48000.0) + 0.8
+                        bot_playback_until = time.time() + (len(greeting_pcm) / 48000.0) + 0.2
                         stream_audio_bytes(greeting_pcm)
                     elif first_msg:
                         def _vobiz_greet_stream(chunk_24k):
@@ -4629,7 +4629,7 @@ def handle_vobiz_stream_ws(handler, query_params):
                                         gk_text = str(flow_steps[next_step_idx]).strip() if next_step_idx < len(flow_steps) and str(flow_steps[next_step_idx]).strip() else ""
                                         step_pcm = get_pcm24_from_text(gk_text) if gk_text else None
                                         if step_pcm:
-                                            bot_playback_until = max(bot_playback_until, time.time()) + (len(step_pcm) / 48000.0) + 0.5
+                                            bot_playback_until = max(bot_playback_until, time.time()) + (len(step_pcm) / 48000.0) + 0.2
                                             stream_audio_bytes(step_pcm)
                                             vobiz_in_activity = False
                                         else:
