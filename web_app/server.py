@@ -3936,7 +3936,7 @@ class LiveGeminiBidiSession:
             await self.ws.send(json.dumps({
                 "clientContent": {
                     "turns": [{"role": "user", "parts": [{"text": f"[FLOW CONTEXT]: Now deliver/cover this step naturally in your reply: {gatekeeper_text}"}]}],
-                    "turnComplete": True
+                    "turnComplete": False
                 }
             }))
         await self.ws.send(json.dumps({"realtimeInput": {"activityEnd": {}}}))
