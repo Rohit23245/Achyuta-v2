@@ -4496,6 +4496,16 @@ def handle_vobiz_stream_ws(handler, query_params):
                     print(f"[Vobiz Stream] Playing initial greeting to caller: '{first_msg}'", flush=True)
                     state = "DELIVERING_RESPONSE"
                     greeting_pcm = get_pcm24_from_text(first_msg)
+                    if len(flow_steps) > 1:
+                        def _prewarm_flows(steps_to_warm=flow_steps[1:]):
+                            for st in steps_to_warm:
+                                st_txt = str(st).strip()
+                                if st_txt:
+                                    try:
+                                        get_pcm24_from_text(st_txt)
+                                    except Exception:
+                                        pass
+                        threading.Thread(target=_prewarm_flows, daemon=True).start()
                     if greeting_pcm:
                         bot_playback_until = time.time() + (len(greeting_pcm) / 48000.0) + 0.8
                         stream_audio_bytes(greeting_pcm)
@@ -4585,8 +4595,8 @@ def handle_vobiz_stream_ws(handler, query_params):
                                     silence_after_speech_count += 1
                                     accumulated_caller_pcm.extend(pcm_in)
                                     vobiz_bidi_session.send_audio_chunk_live(pcm_in)
-                                    # Turn end: ~400ms (8 frames) of silence or >5s max turn cap for snappy turn-taking
-                                    if silence_after_speech_count >= 8 or len(accumulated_caller_pcm) >= 160000:
+                                    # Turn end: ~300ms (6 frames) of silence or >5s max turn cap for sub-second turn-taking
+                                    if silence_after_speech_count >= 6 or len(accumulated_caller_pcm) >= 160000:
                                         # Accept speech chunk (>=6400 bytes, ~200ms) to prevent noise hallucination
                                         if len(accumulated_caller_pcm) < 6400:
                                             # Discard tiny line click and reset activity state
