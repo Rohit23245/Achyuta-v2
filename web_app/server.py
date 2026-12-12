@@ -4615,9 +4615,7 @@ def handle_vobiz_stream_ws(handler, query_params):
                                                 bot_playback_until = max(bot_playback_until, time.time()) + dur
                                                 vobiz_audio_out_q.put(chunk_24k)
 
-                                        next_step_idx = current_step_index + 1
-                                        gk_text = str(flow_steps[next_step_idx]).strip() if next_step_idx < len(flow_steps) and str(flow_steps[next_step_idx]).strip() else ""
-                                        turn_ok = vobiz_bidi_session.end_activity_and_receive(_vobiz_stream_and_track, speech_bytes=streamed_len, gatekeeper_text=gk_text)
+                                        turn_ok = vobiz_bidi_session.end_activity_and_receive(_vobiz_stream_and_track, speech_bytes=streamed_len)
                                         vobiz_in_activity = False
                                         if not turn_ok:
                                             try:
