@@ -5616,7 +5616,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 # Seamless instant redirect back to meetings dashboard
                 self.send_response(302)
                 if user_email:
-                    self.send_header('Set-Cookie', f'achyuta_user={urllib.parse.quote(user_email)}; Path=/; HttpOnly; SameSite=Lax')
+                    self.send_header('Set-Cookie', f'achyuta_user={urllib.parse.quote(user_email)}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax')
                 self.send_header('Location', '/?tab=meetings')
                 self.end_headers()
             except Exception as e:
@@ -6329,7 +6329,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 self.send_header("Content-Type", "application/json")
                 login_email = (matched.get("email") or matched.get("username") or user_id).strip().lower()
                 if login_email:
-                    self.send_header('Set-Cookie', f'achyuta_user={urllib.parse.quote(login_email)}; Path=/; HttpOnly; SameSite=Lax')
+                    self.send_header('Set-Cookie', f'achyuta_user={urllib.parse.quote(login_email)}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax')
                 self.end_headers()
                 self.wfile.write(json.dumps({
                     "success": True,
