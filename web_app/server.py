@@ -505,8 +505,12 @@ def save_calling_script_config(data):
         current = get_calling_script_config()
         if isinstance(data, dict):
             current.update(data)
-        with open(os.path.join(get_active_data_dir(), "calling_script_config.json"), "w", encoding="utf-8") as f:
+        active_dir = get_active_data_dir()
+        with open(os.path.join(active_dir, "calling_script_config.json"), "w", encoding="utf-8") as f:
             json.dump(current, f, indent=2, ensure_ascii=False)
+        if active_dir != DATA_DIR:
+            with open(os.path.join(DATA_DIR, "calling_script_config.json"), "w", encoding="utf-8") as f:
+                json.dump(current, f, indent=2, ensure_ascii=False)
         return True
     except Exception as e:
         print(f"Error saving calling script config: {e}")
