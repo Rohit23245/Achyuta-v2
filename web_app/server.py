@@ -4633,7 +4633,10 @@ def handle_vobiz_stream_ws(handler, query_params):
                                         # Re-enter continuous listening state
                                         print(f"[Vobiz Stream] Turn {current_step_index} delivered. Listening for caller response...", flush=True)
                                         if len(flow_steps) >= 2 and current_step_index >= (len(flow_steps) - 1):
-                                            print(f"[Vobiz Stream] Last flow step ({len(flow_steps)}) completed. Auto-ending call...", flush=True)
+                                            print(f"[Vobiz Stream] Last flow step ({len(flow_steps)}) completed. Waiting for audio playback before auto-ending call...", flush=True)
+                                            wait_sec = max(0.0, bot_playback_until - time.time()) + 0.6
+                                            if wait_sec > 0:
+                                                time.sleep(min(wait_sec, 15.0))
                                             if phone and whatsapp_engine and hasattr(whatsapp_engine, 'dispatch_whatsapp'):
                                                 def _send_wa_followup(ph=phone, nm=cust_name):
                                                     try:
