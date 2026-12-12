@@ -141,7 +141,6 @@ def write_vault_direct_to_sheet(tab_name, items, user_dir=None):
             if tab_name not in titles:
                 sheets.spreadsheets().batchUpdate(spreadsheetId=sid, body={"requests": [{"addSheet": {"properties": {"title": tab_name}}}]}).execute()
             rows = [["id", "json_data"]] + [[str(it.get("id") or i) if isinstance(it, dict) else str(i), json.dumps(it, ensure_ascii=False)] for i, it in enumerate(items_copy)]
-            sheets.spreadsheets().values().clear(spreadsheetId=sid, range=f"{tab_name}!A:B").execute()
             sheets.spreadsheets().values().update(spreadsheetId=sid, range=f"{tab_name}!A1", valueInputOption="RAW", body={"values": rows}).execute()
         except Exception as e:
             print(f"[Direct Sheet Write] Error {tab_name}: {e}", flush=True)
