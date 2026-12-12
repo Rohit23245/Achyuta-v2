@@ -2286,7 +2286,20 @@ def resolve_gemini_tool_call(func_name, func_args):
     ATTENDANCE_VAULT_PATH = os.path.join(get_active_data_dir(), "attendance_vault.json")
 
     # Helper: read JSON safely
+    _VAULT_TAB_MAP = {
+        "clients_vault.json": "CRM_Clients",
+        "tasks_vault.json": "CRM_Tasks",
+        "accounts_vault.json": "CRM_Accounts",
+        "salary_vault.json": "CRM_Salary",
+        "invoices_vault.json": "CRM_Invoices",
+        "proposals_vault.json": "CRM_Proposals",
+    }
+
     def read_vault(path):
+        tab = _VAULT_TAB_MAP.get(os.path.basename(path))
+        if tab:
+            res = read_vault_direct_from_sheet(tab)
+            return res if res is not None else []
         if os.path.exists(path):
             try:
                 with open(path, "r", encoding="utf-8") as f:
@@ -2295,8 +2308,11 @@ def resolve_gemini_tool_call(func_name, func_args):
                 return []
         return []
 
-    # Helper: write JSON safely with file_lock
+    # Helper: write directly to Google Sheet (no local JSON fallback for CRM vaults)
     def write_vault(path, data):
+        tab = _VAULT_TAB_MAP.get(os.path.basename(path))
+        if tab:
+            return write_vault_direct_to_sheet(tab, data)
         with file_lock:
             try:
                 with open(path, "w", encoding="utf-8") as f:
@@ -5998,21 +6014,16 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             return
 
         elif self.path == "/api/clients":
+            clients = read_vault_direct_from_sheet("CRM_Clients")
+            if clients is None:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Google Sheet not connected or read failed"}).encode("utf-8"))
+                return
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            clients = []
-            c_path = os.path.join(get_active_data_dir(), "clients_vault.json")
-            if os.path.exists(c_path):
-                try:
-                    with open(c_path, "r", encoding="utf-8") as f:
-                        clients = json.load(f)
-                except:
-                    pass
-            if not clients:
-                sheet_clients = read_vault_direct_from_sheet("CRM_Clients")
-                if sheet_clients:
-                    clients = sheet_clients
             self.wfile.write(json.dumps(clients).encode("utf-8"))
             return
         elif self.path == "/api/staff":
