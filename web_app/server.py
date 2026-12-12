@@ -3889,10 +3889,10 @@ class LiveGeminiBidiSession:
         except Exception as e:
             print(f"[LiveGeminiBidi] send_audio_chunk_live error: {e}", flush=True)
 
-    def end_activity_and_receive(self, on_pcm_chunk, on_text_chunk=None, speech_bytes=0):
+    def end_activity_and_receive(self, on_pcm_chunk, on_text_chunk=None, speech_bytes=0, gatekeeper_text=""):
         try:
             future = asyncio.run_coroutine_threadsafe(
-                self._end_activity_and_receive(on_pcm_chunk, on_text_chunk, speech_bytes),
+                self._end_activity_and_receive(on_pcm_chunk, on_text_chunk, speech_bytes, gatekeeper_text),
                 self.loop
             )
             return future.result(timeout=60)
@@ -3900,8 +3900,15 @@ class LiveGeminiBidiSession:
             print(f"[LiveGeminiBidi] Error in end_activity_and_receive: {e}", flush=True)
             return False
 
-    async def _end_activity_and_receive(self, on_pcm_chunk, on_text_chunk=None, speech_bytes=0):
+    async def _end_activity_and_receive(self, on_pcm_chunk, on_text_chunk=None, speech_bytes=0, gatekeeper_text=""):
         turn_start_ts = time.time()
+        if gatekeeper_text:
+            await self.ws.send(json.dumps({
+                "clientContent": {
+                    "turns": [{"role": "user", "parts": [{"text": f"STRICT GATEKEEPER: Speak ONLY this exact sentence verbatim and nothing else: {gatekeeper_text}"}]}],
+                    "turnComplete": True
+                }
+            }))
         await self.ws.send(json.dumps({"realtimeInput": {"activityEnd": {}}}))
         audio_chunks_received = 0
         retried_empty = False
@@ -4572,17 +4579,8 @@ def handle_vobiz_stream_ws(handler, query_params):
                                                 vobiz_audio_out_q.put(chunk_24k)
 
                                         next_step_idx = current_step_index + 1
-                                        if next_step_idx < len(flow_steps) and str(flow_steps[next_step_idx]).strip():
-                                            try:
-                                                vobiz_bidi_session.ws.send(json.dumps({
-                                                    "client_content": {
-                                                        "turns": [{"role": "user", "parts": [{"text": f"STRICT GATEKEEPER: Speak ONLY this exact sentence verbatim and nothing else: {str(flow_steps[next_step_idx]).strip()}"}]}],
-                                                        "turn_complete": True
-                                                    }
-                                                }))
-                                            except Exception:
-                                                pass
-                                        turn_ok = vobiz_bidi_session.end_activity_and_receive(_vobiz_stream_and_track, speech_bytes=streamed_len)
+                                        gk_text = str(flow_steps[next_step_idx]).strip() if next_step_idx < len(flow_steps) and str(flow_steps[next_step_idx]).strip() else ""
+                                        turn_ok = vobiz_bidi_session.end_activity_and_receive(_vobiz_stream_and_track, speech_bytes=streamed_len, gatekeeper_text=gk_text)
                                         vobiz_in_activity = False
                                         if not turn_ok:
                                             try:
