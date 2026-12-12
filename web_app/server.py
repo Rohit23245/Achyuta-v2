@@ -4595,8 +4595,8 @@ def handle_vobiz_stream_ws(handler, query_params):
                                     silence_after_speech_count += 1
                                     accumulated_caller_pcm.extend(pcm_in)
                                     vobiz_bidi_session.send_audio_chunk_live(pcm_in)
-                                    # Turn end: ~300ms (6 frames) of silence or >5s max turn cap for sub-second turn-taking
-                                    if silence_after_speech_count >= 6 or len(accumulated_caller_pcm) >= 160000:
+                                    # Turn end: ~300ms (6 frames) of silence or ~1.5-3s max turn cap for sub-second turn-taking
+                                    if silence_after_speech_count >= 6 or len(accumulated_caller_pcm) >= 48000:
                                         # Accept speech chunk (>=6400 bytes, ~200ms) to prevent noise hallucination
                                         if len(accumulated_caller_pcm) < 6400:
                                             # Discard tiny line click and reset activity state
