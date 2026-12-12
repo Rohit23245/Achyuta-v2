@@ -4320,7 +4320,8 @@ def handle_vobiz_stream_ws(handler, query_params):
 
         total_len = len(pcm16k)
         chunk_size = 960
-        sleep_interval = 0.019
+        frame_duration = 0.020
+        next_time = time.monotonic()
 
         for i in range(0, total_len, chunk_size):
             chunk = pcm16k[i:i + chunk_size]
@@ -4346,7 +4347,12 @@ def handle_vobiz_stream_ws(handler, query_params):
                 }
             }
             send_ws_frame(raw_sock, 0x1, json.dumps(frame))
-            time.sleep(sleep_interval)
+            next_time += frame_duration
+            sleep_dur = next_time - time.monotonic()
+            if sleep_dur > 0:
+                time.sleep(sleep_dur)
+            else:
+                next_time = time.monotonic()
 
         # After queuing all chunks, send checkpoint to track delivery
         if stream_id:
