@@ -1656,6 +1656,51 @@ GEMINI_CRM_TOOLS = [
         "function_declarations": [
             # 1. CLIENTS & LEADS VAULT CRUD
             {
+                "name": "add_project",
+                "description": "Adds a new project to the CRM Projects Google Sheet (CRM_Projects) with client name, description, amount, status, deadline, and priority.",
+                "parameters": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "name": {"type": "STRING", "description": "Project title / name"},
+                        "client_name": {"type": "STRING", "description": "Client name for this project"},
+                        "description": {"type": "STRING", "description": "Project description / scope"},
+                        "amount": {"type": "NUMBER", "description": "Project amount in INR"},
+                        "status": {"type": "STRING", "description": "Project status: Planning, In Progress, On Hold, or Completed"},
+                        "deadline": {"type": "STRING", "description": "Project deadline (YYYY-MM-DD or readable date)"},
+                        "priority": {"type": "STRING", "description": "Priority: Low, Medium, or High"}
+                    },
+                    "required": ["name"]
+                }
+            },
+            {
+                "name": "update_project",
+                "description": "Updates an existing project's status, amount, deadline, description, client_name, or priority in CRM_Projects.",
+                "parameters": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "id_or_name": {"type": "STRING", "description": "Project ID (e.g. PRJ-123) or project name"},
+                        "status": {"type": "STRING", "description": "New status: Planning, In Progress, On Hold, or Completed"},
+                        "amount": {"type": "NUMBER", "description": "Updated project amount"},
+                        "deadline": {"type": "STRING", "description": "Updated deadline"},
+                        "description": {"type": "STRING", "description": "Updated description"},
+                        "client_name": {"type": "STRING", "description": "Updated client name"},
+                        "priority": {"type": "STRING", "description": "Updated priority: Low, Medium, or High"}
+                    },
+                    "required": ["id_or_name"]
+                }
+            },
+            {
+                "name": "delete_project",
+                "description": "Deletes a project by ID or name from CRM_Projects.",
+                "parameters": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "id_or_name": {"type": "STRING", "description": "Project ID or name to delete"}
+                    },
+                    "required": ["id_or_name"]
+                }
+            },
+            {
                 "name": "add_client",
                 "description": "Adds a brand new single client or lead to the CRM Client Vault (clients_vault.json).",
                 "parameters": {
@@ -2307,6 +2352,7 @@ def resolve_gemini_tool_call(func_name, func_args):
         "salary_vault.json": "CRM_Salary",
         "invoices_vault.json": "CRM_Invoices",
         "proposals_vault.json": "CRM_Proposals",
+        "projects_vault.json": "CRM_Projects",
     }
 
     def read_vault(path):
@@ -2337,6 +2383,59 @@ def resolve_gemini_tool_call(func_name, func_args):
             except Exception as e:
                 print(f"[VAULT WRITE ERROR] {path}: {e}")
                 return False
+
+    # -------------------------------------------------------------
+    # 0. PROJECTS VAULT CRUD (Direct Google Sheet)
+    # -------------------------------------------------------------
+    if func_name == "add_project":
+        p_path = os.path.join(get_active_data_dir(), "projects_vault.json")
+        projects = read_vault(p_path)
+        new_proj = {
+            "id": f"PRJ-{int(time.time()) % 100000}",
+            "name": str(func_args.get("name") or "Untitled Project").strip(),
+            "client_name": str(func_args.get("client_name") or "").strip(),
+            "description": str(func_args.get("description") or "").strip(),
+            "amount": float(func_args.get("amount") or 0),
+            "status": str(func_args.get("status") or "In Progress").strip(),
+            "deadline": str(func_args.get("deadline") or "").strip(),
+            "priority": str(func_args.get("priority") or "Medium").strip(),
+            "created_at": datetime.now().strftime("%Y-%m-%d")
+        }
+        projects.insert(0, new_proj)
+        if not write_vault(p_path, projects):
+            return {"success": False, "error": "Failed to save project to Google Sheet."}
+        return {"success": True, "action_executed": True, "action_type": "add_project", "project": new_proj, "message": f"Project '{new_proj['name']}' added to Projects."}
+
+    if func_name == "update_project":
+        p_path = os.path.join(get_active_data_dir(), "projects_vault.json")
+        projects = read_vault(p_path)
+        q = str(func_args.get("id_or_name") or "").strip().lower()
+        updated = None
+        for pr in projects:
+            if q and (q == str(pr.get("id", "")).lower() or q in str(pr.get("name", "")).lower()):
+                for k in ["status", "deadline", "description", "client_name", "priority"]:
+                    if func_args.get(k) is not None:
+                        pr[k] = str(func_args[k]).strip()
+                if func_args.get("amount") is not None:
+                    pr["amount"] = float(func_args["amount"])
+                updated = pr
+                break
+        if not updated:
+            return {"success": False, "error": f"Project '{func_args.get('id_or_name')}' not found."}
+        if not write_vault(p_path, projects):
+            return {"success": False, "error": "Failed to update project in Google Sheet."}
+        return {"success": True, "action_executed": True, "action_type": "update_project", "project": updated, "message": f"Project '{updated['name']}' updated."}
+
+    if func_name == "delete_project":
+        p_path = os.path.join(get_active_data_dir(), "projects_vault.json")
+        projects = read_vault(p_path)
+        q = str(func_args.get("id_or_name") or "").strip().lower()
+        new_projects = [pr for pr in projects if not (q and (q == str(pr.get("id", "")).lower() or q in str(pr.get("name", "")).lower()))]
+        if len(new_projects) == len(projects):
+            return {"success": False, "error": f"Project '{func_args.get('id_or_name')}' not found."}
+        if not write_vault(p_path, new_projects):
+            return {"success": False, "error": "Failed to delete project from Google Sheet."}
+        return {"success": True, "action_executed": True, "action_type": "delete_project", "message": f"Project '{func_args.get('id_or_name')}' deleted."}
 
     # -------------------------------------------------------------
     # 1. CLIENTS & LEADS VAULT CRUD
@@ -6060,6 +6159,19 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(json.dumps(clients).encode("utf-8"))
             return
+        elif self.path == "/api/projects":
+            projects = read_vault_direct_from_sheet("CRM_Projects")
+            if projects is None:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Google Sheet not connected or read failed"}).encode("utf-8"))
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(projects).encode("utf-8"))
+            return
         elif self.path == "/api/staff":
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -6409,6 +6521,58 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                     "success": False,
                     "error": "Access Denied: Invalid ID or Password."
                 }).encode("utf-8"))
+            return
+
+        elif self.path == "/api/projects":
+            content_length = int(self.headers.get('Content-Length', 0))
+            body = self.rfile.read(content_length).decode('utf-8') if content_length > 0 else "{}"
+            payload = json.loads(body)
+            action = payload.get("action", "add")
+            projects = read_vault_direct_from_sheet("CRM_Projects")
+            if projects is None:
+                self._send_json({"success": False, "error": "Google Sheet not connected or read failed"}, status=500)
+                return
+            if action == "add":
+                new_proj = {
+                    "id": payload.get("id") or f"PRJ-{int(time.time()) % 100000}",
+                    "name": str(payload.get("name") or "Untitled Project").strip(),
+                    "client_name": str(payload.get("client_name") or "").strip(),
+                    "description": str(payload.get("description") or "").strip(),
+                    "amount": float(payload.get("amount") or 0),
+                    "status": str(payload.get("status") or "In Progress").strip(),
+                    "deadline": str(payload.get("deadline") or "").strip(),
+                    "priority": str(payload.get("priority") or "Medium").strip(),
+                    "created_at": datetime.now().strftime("%Y-%m-%d")
+                }
+                projects.insert(0, new_proj)
+                ok = write_vault_direct_to_sheet("CRM_Projects", projects)
+                self._send_json({"success": bool(ok), "project": new_proj, "projects": projects}, status=200 if ok else 500)
+                return
+            elif action == "update":
+                pid = str(payload.get("id") or "")
+                updated = None
+                for pr in projects:
+                    if str(pr.get("id")) == pid:
+                        for k in ["name", "client_name", "description", "status", "deadline", "priority"]:
+                            if k in payload:
+                                pr[k] = str(payload[k]).strip()
+                        if "amount" in payload:
+                            pr["amount"] = float(payload["amount"] or 0)
+                        updated = pr
+                        break
+                if not updated:
+                    self._send_json({"success": False, "error": "Project not found"}, status=404)
+                    return
+                ok = write_vault_direct_to_sheet("CRM_Projects", projects)
+                self._send_json({"success": bool(ok), "project": updated, "projects": projects}, status=200 if ok else 500)
+                return
+            elif action == "delete":
+                pid = str(payload.get("id") or "")
+                projects = [pr for pr in projects if str(pr.get("id")) != pid]
+                ok = write_vault_direct_to_sheet("CRM_Projects", projects)
+                self._send_json({"success": bool(ok), "projects": projects}, status=200 if ok else 500)
+                return
+            self._send_json({"success": False, "error": "Invalid action"}, status=400)
             return
 
         elif self.path.startswith("/voice-webhook/second-response"):

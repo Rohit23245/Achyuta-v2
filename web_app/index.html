@@ -408,6 +408,17 @@
           <span class="sidebar-tooltip">Tasks</span>
         </button>
 
+        <!-- 3b. Projects -->
+        <button type="button" onclick="switchTab('projects')" id="nav-tab-projects" title="Projects" class="sidebar-nav-btn has-rail-tooltip relative cursor-pointer w-full h-9 px-3 rounded-xl flex items-center transition hover:bg-black/5 dark:hover:bg-white/10 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 active:scale-95">
+          <div class="flex items-center gap-3 w-full justify-start sidebar-btn-inner pointer-events-none">
+            <svg class="w-5 h-5 flex-shrink-0 pointer-events-none text-violet-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+            </svg>
+            <span class="sidebar-text font-medium text-sm truncate">Projects</span>
+          </div>
+          <span class="sidebar-tooltip">Projects</span>
+        </button>
+
         <!-- 4. Accounts -->
         <button type="button" onclick="switchTab('accounts')" id="nav-tab-accounts" title="Financial Accounts" class="sidebar-nav-btn has-rail-tooltip relative cursor-pointer w-full h-9 px-3 rounded-xl flex items-center transition hover:bg-black/5 dark:hover:bg-white/10 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 active:scale-95">
           <div class="flex items-center gap-3 w-full justify-start sidebar-btn-inner pointer-events-none">
@@ -1022,6 +1033,108 @@
     </div>
 
     <!-- TASK MANAGEMENT TAB -->
+    <!-- Projects View -->
+    <div id="view-projects" class="flex-1 overflow-y-auto custom-scroll p-6 pb-24 hidden">
+      <div class="max-w-7xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Projects</h1>
+            <p class="text-sm text-zinc-500 dark:text-zinc-400">Direct Google Sheet synced projects (CRM_Projects)</p>
+          </div>
+          <button type="button" onclick="openProjectModal()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">+ Add Project</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
+            <div class="text-xs font-medium text-zinc-500">Total Projects</div>
+            <div id="proj-stat-total" class="text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">0</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
+            <div class="text-xs font-medium text-zinc-500">In Progress</div>
+            <div id="proj-stat-active" class="text-2xl font-bold text-teal-600 mt-1">0</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
+            <div class="text-xs font-medium text-zinc-500">Completed</div>
+            <div id="proj-stat-done" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs">
+            <div class="text-xs font-medium text-zinc-500">Total Value</div>
+            <div id="proj-stat-value" class="text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">₹0</div>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-xs overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-zinc-200/80 dark:border-zinc-800 text-xs font-semibold text-zinc-500 uppercase">
+                <th class="p-4">Project</th>
+                <th class="p-4">Client</th>
+                <th class="p-4">Description</th>
+                <th class="p-4">Amount</th>
+                <th class="p-4">Status</th>
+                <th class="p-4">Deadline</th>
+                <th class="p-4">Priority</th>
+                <th class="p-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="projects-table-body" class="divide-y divide-zinc-200/60 dark:divide-zinc-800 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project Add/Edit Modal -->
+    <div id="project-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden items-center justify-center p-4">
+      <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="project-modal-title" class="text-lg font-bold text-zinc-900 dark:text-zinc-100">Add Project</h3>
+          <button type="button" onclick="closeProjectModal()" class="text-zinc-400 hover:text-zinc-600 cursor-pointer">✕</button>
+        </div>
+        <input type="hidden" id="proj-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-medium text-zinc-500">Project Name *</label>
+            <input id="proj-name" type="text" placeholder="e.g. CRM Website" class="w-full mt-1 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm">
+          </div>
+          <div>
+            <label class="text-xs font-medium text-zinc-500">Client Name</label>
+            <input id="proj-client" type="text" placeholder="e.g. Rohit Sharma" class="w-full mt-1 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm">
+          </div>
+          <div>
+            <label class="text-xs font-medium text-zinc-500">Amount (₹)</label>
+            <input id="proj-amount" type="number" placeholder="25000" class="w-full mt-1 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm">
+          </div>
+          <div>
+            <label class="text-xs font-medium text-zinc-500">Deadline</label>
+            <input id="proj-deadline" type="date" class="w-full mt-1 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm">
+          </div>
+          <div>
+            <label class="text-xs font-medium text-zinc-500">Status</label>
+            <select id="proj-status" class="w-full mt-1 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm">
+              <option value="Planning">Planning</option>
+              <option value="In Progress" selected>In Progress</option>
+              <option value="On Hold">On Hold</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-medium text-zinc-500">Priority</label>
+            <select id="proj-priority" class="w-full mt-1 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-medium text-zinc-500">Description</label>
+          <textarea id="proj-desc" rows="3" placeholder="Project scope and deliverables..." class="w-full mt-1 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeProjectModal()" class="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm cursor-pointer">Cancel</button>
+          <button type="button" onclick="saveProjectForm()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold cursor-pointer">Save Project</button>
+        </div>
+      </div>
+    </div>
+
     <div id="view-tasks" class="flex-1 overflow-y-auto custom-scroll p-6 pb-24 hidden">
       
       <!-- Header -->
@@ -4719,6 +4832,7 @@
       const viewClients = document.getElementById('view-clients');
       const viewStaff = document.getElementById('view-staff');
       const viewTasks = document.getElementById('view-tasks');
+      const viewProjects = document.getElementById('view-projects');
       const viewAccounts = document.getElementById('view-accounts');
       const viewSalary = document.getElementById('view-salary');
       const viewHistory = document.getElementById('view-history');
@@ -4784,7 +4898,13 @@
         if (viewClients) viewClients.classList.remove('hidden');
         activateBtn(tabClients);
         loadClients(); try { if (!document.getElementById("view-dashboard")?.classList.contains("hidden")) loadDashboard(); } catch(e){}
+      } else if (tab === 'projects') {
+        if (viewProjects) viewProjects.classList.remove('hidden');
+        const tabProjects = document.getElementById('nav-tab-projects');
+        if (tabProjects) tabProjects.classList.add('bg-black/5', 'dark:bg-white/10', 'text-zinc-900', 'dark:text-zinc-100');
+        loadProjects();
       } else if (tab === 'tasks') {
+        if (viewProjects) viewProjects.classList.add('hidden');
         if (viewTasks) viewTasks.classList.remove('hidden');
         activateBtn(tabTasks);
         loadTasks();
@@ -12475,6 +12595,105 @@
           <div class="section-title">Terms & Conditions</div>
           <p style="font-size: 12px; color: #71717a;">This proposal is valid for 30 days. Payment is due upon project completion. All services are subject to the terms of service of ${escapeHtml(cfg.company_name)}.</p>
 
+  <script>
+    let _projectsList = [];
+    async function loadProjects() {
+      try {
+        const res = await fetch('/api/projects');
+        const data = await res.json();
+        _projectsList = Array.isArray(data) ? data : [];
+        renderProjects();
+      } catch (e) {
+        console.error('loadProjects error:', e);
+      }
+    }
+    function renderProjects() {
+      const tbody = document.getElementById('projects-table-body');
+      if (!tbody) return;
+      const total = _projectsList.length;
+      const active = _projectsList.filter(p => (p.status || '').toLowerCase() === 'in progress').length;
+      const done = _projectsList.filter(p => (p.status || '').toLowerCase() === 'completed').length;
+      const val = _projectsList.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+      const elT = document.getElementById('proj-stat-total'); if (elT) elT.textContent = total;
+      const elA = document.getElementById('proj-stat-active'); if (elA) elA.textContent = active;
+      const elD = document.getElementById('proj-stat-done'); if (elD) elD.textContent = done;
+      const elV = document.getElementById('proj-stat-value'); if (elV) elV.textContent = '₹' + val.toLocaleString('en-IN');
+      if (!total) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-zinc-400">No projects yet. Click "+ Add Project" or ask Achyuta AI to add one.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = _projectsList.map(p => `
+        <tr class="hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40 transition">
+          <td class="p-4 font-semibold text-zinc-900 dark:text-zinc-100">${p.name || ''}</td>
+          <td class="p-4 text-zinc-600 dark:text-zinc-300">${p.client_name || '-'}</td>
+          <td class="p-4 text-zinc-500 max-w-xs truncate">${p.description || '-'}</td>
+          <td class="p-4 font-medium text-zinc-900 dark:text-zinc-100">₹${(parseFloat(p.amount)||0).toLocaleString('en-IN')}</td>
+          <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-medium bg-teal-500/10 text-teal-600">${p.status || 'In Progress'}</span></td>
+          <td class="p-4 text-zinc-500">${p.deadline || '-'}</td>
+          <td class="p-4 text-zinc-500">${p.priority || 'Medium'}</td>
+          <td class="p-4 text-right space-x-2">
+            <button type="button" onclick='openProjectModal(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="text-xs font-medium text-teal-600 hover:underline cursor-pointer">Edit</button>
+            <button type="button" onclick="deleteProject('${p.id}')" class="text-xs font-medium text-rose-500 hover:underline cursor-pointer">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    function openProjectModal(proj = null) {
+      const m = document.getElementById('project-modal');
+      if (!m) return;
+      document.getElementById('project-modal-title').textContent = proj ? 'Edit Project' : 'Add Project';
+      document.getElementById('proj-id').value = proj ? (proj.id || '') : '';
+      document.getElementById('proj-name').value = proj ? (proj.name || '') : '';
+      document.getElementById('proj-client').value = proj ? (proj.client_name || '') : '';
+      document.getElementById('proj-amount').value = proj ? (proj.amount || '') : '';
+      document.getElementById('proj-deadline').value = proj ? (proj.deadline || '') : '';
+      document.getElementById('proj-status').value = proj ? (proj.status || 'In Progress') : 'In Progress';
+      document.getElementById('proj-priority').value = proj ? (proj.priority || 'Medium') : 'Medium';
+      document.getElementById('proj-desc').value = proj ? (proj.description || '') : '';
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeProjectModal() {
+      const m = document.getElementById('project-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+    async function saveProjectForm() {
+      const id = document.getElementById('proj-id').value.trim();
+      const payload = {
+        action: id ? 'update' : 'add',
+        id: id || undefined,
+        name: document.getElementById('proj-name').value.trim(),
+        client_name: document.getElementById('proj-client').value.trim(),
+        amount: parseFloat(document.getElementById('proj-amount').value) || 0,
+        deadline: document.getElementById('proj-deadline').value,
+        status: document.getElementById('proj-status').value,
+        priority: document.getElementById('proj-priority').value,
+        description: document.getElementById('proj-desc').value.trim()
+      };
+      if (!payload.name) { showScreenToast('Project name is required.'); return; }
+      const res = await fetch('/api/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (data.success) {
+        _projectsList = data.projects || [];
+        renderProjects();
+        closeProjectModal();
+        showScreenToast(id ? 'Project updated!' : 'Project added!');
+      } else {
+        showScreenToast(data.error || 'Failed to save project');
+      }
+    }
+    async function deleteProject(id) {
+      if (!confirm('Delete this project?')) return;
+      const res = await fetch('/api/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', id }) });
+      const data = await res.json();
+      if (data.success) {
+        _projectsList = data.projects || [];
+        renderProjects();
+        showScreenToast('Project deleted!');
+      } else {
+        showScreenToast(data.error || 'Failed to delete project');
+      }
+    }
+  </script>
 </body>
         </html>
       `);
@@ -15458,5 +15677,104 @@
       <span id="live-voice-debug-text"></span>
     </div>
 
+  <script>
+    let _projectsList = [];
+    async function loadProjects() {
+      try {
+        const res = await fetch('/api/projects');
+        const data = await res.json();
+        _projectsList = Array.isArray(data) ? data : [];
+        renderProjects();
+      } catch (e) {
+        console.error('loadProjects error:', e);
+      }
+    }
+    function renderProjects() {
+      const tbody = document.getElementById('projects-table-body');
+      if (!tbody) return;
+      const total = _projectsList.length;
+      const active = _projectsList.filter(p => (p.status || '').toLowerCase() === 'in progress').length;
+      const done = _projectsList.filter(p => (p.status || '').toLowerCase() === 'completed').length;
+      const val = _projectsList.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+      const elT = document.getElementById('proj-stat-total'); if (elT) elT.textContent = total;
+      const elA = document.getElementById('proj-stat-active'); if (elA) elA.textContent = active;
+      const elD = document.getElementById('proj-stat-done'); if (elD) elD.textContent = done;
+      const elV = document.getElementById('proj-stat-value'); if (elV) elV.textContent = '₹' + val.toLocaleString('en-IN');
+      if (!total) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-zinc-400">No projects yet. Click "+ Add Project" or ask Achyuta AI to add one.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = _projectsList.map(p => `
+        <tr class="hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40 transition">
+          <td class="p-4 font-semibold text-zinc-900 dark:text-zinc-100">${p.name || ''}</td>
+          <td class="p-4 text-zinc-600 dark:text-zinc-300">${p.client_name || '-'}</td>
+          <td class="p-4 text-zinc-500 max-w-xs truncate">${p.description || '-'}</td>
+          <td class="p-4 font-medium text-zinc-900 dark:text-zinc-100">₹${(parseFloat(p.amount)||0).toLocaleString('en-IN')}</td>
+          <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-medium bg-teal-500/10 text-teal-600">${p.status || 'In Progress'}</span></td>
+          <td class="p-4 text-zinc-500">${p.deadline || '-'}</td>
+          <td class="p-4 text-zinc-500">${p.priority || 'Medium'}</td>
+          <td class="p-4 text-right space-x-2">
+            <button type="button" onclick='openProjectModal(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="text-xs font-medium text-teal-600 hover:underline cursor-pointer">Edit</button>
+            <button type="button" onclick="deleteProject('${p.id}')" class="text-xs font-medium text-rose-500 hover:underline cursor-pointer">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    function openProjectModal(proj = null) {
+      const m = document.getElementById('project-modal');
+      if (!m) return;
+      document.getElementById('project-modal-title').textContent = proj ? 'Edit Project' : 'Add Project';
+      document.getElementById('proj-id').value = proj ? (proj.id || '') : '';
+      document.getElementById('proj-name').value = proj ? (proj.name || '') : '';
+      document.getElementById('proj-client').value = proj ? (proj.client_name || '') : '';
+      document.getElementById('proj-amount').value = proj ? (proj.amount || '') : '';
+      document.getElementById('proj-deadline').value = proj ? (proj.deadline || '') : '';
+      document.getElementById('proj-status').value = proj ? (proj.status || 'In Progress') : 'In Progress';
+      document.getElementById('proj-priority').value = proj ? (proj.priority || 'Medium') : 'Medium';
+      document.getElementById('proj-desc').value = proj ? (proj.description || '') : '';
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeProjectModal() {
+      const m = document.getElementById('project-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+    async function saveProjectForm() {
+      const id = document.getElementById('proj-id').value.trim();
+      const payload = {
+        action: id ? 'update' : 'add',
+        id: id || undefined,
+        name: document.getElementById('proj-name').value.trim(),
+        client_name: document.getElementById('proj-client').value.trim(),
+        amount: parseFloat(document.getElementById('proj-amount').value) || 0,
+        deadline: document.getElementById('proj-deadline').value,
+        status: document.getElementById('proj-status').value,
+        priority: document.getElementById('proj-priority').value,
+        description: document.getElementById('proj-desc').value.trim()
+      };
+      if (!payload.name) { showScreenToast('Project name is required.'); return; }
+      const res = await fetch('/api/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (data.success) {
+        _projectsList = data.projects || [];
+        renderProjects();
+        closeProjectModal();
+        showScreenToast(id ? 'Project updated!' : 'Project added!');
+      } else {
+        showScreenToast(data.error || 'Failed to save project');
+      }
+    }
+    async function deleteProject(id) {
+      if (!confirm('Delete this project?')) return;
+      const res = await fetch('/api/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', id }) });
+      const data = await res.json();
+      if (data.success) {
+        _projectsList = data.projects || [];
+        renderProjects();
+        showScreenToast('Project deleted!');
+      } else {
+        showScreenToast(data.error || 'Failed to delete project');
+      }
+    }
+  </script>
 </body>
 </html>
