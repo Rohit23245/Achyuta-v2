@@ -210,7 +210,6 @@ def save_user_session_to_master_sheet(email, sheet_id, token_json):
         vals = res.get("values", [])
         rows = [r for r in vals[1:] if len(r) >= 1 and r[0] != email]
         rows.append([email, sheet_id, token_json])
-        svc.spreadsheets().values().clear(spreadsheetId=gss.SHEET_ID, range="User_Sessions!A:C").execute()
         svc.spreadsheets().values().update(spreadsheetId=gss.SHEET_ID, range="User_Sessions!A1", valueInputOption="RAW", body={"values": [["email", "sheet_id", "token_json"]] + rows}).execute()
     except Exception as e:
         print(f"[Master Session Save] Error: {e}", flush=True)
