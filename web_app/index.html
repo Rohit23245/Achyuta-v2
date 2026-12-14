@@ -15778,7 +15778,7 @@
           showScreenToast(data.error || 'Failed to save doctor');
         }
       } catch (e) {
-        showScreenToast('Network error while saving doctor');
+        showScreenToast('Error: ' + (e && e.message ? e.message : 'Network error while saving doctor'));
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = '+ Save Doctor'; }
       }
