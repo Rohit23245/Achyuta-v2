@@ -313,6 +313,7 @@
       -moz-osx-font-smoothing: grayscale;
     }
     #main-sidebar.w-16 #nav-tab-salary,
+    #main-sidebar.w-16 #nav-tab-doctors,
     #main-sidebar.w-16 #nav-tab-more { display: none !important; }
   </style>
 </head>
@@ -428,6 +429,17 @@
             <span class="sidebar-text font-medium text-sm truncate">Projects</span>
           </div>
           <span class="sidebar-tooltip">Projects</span>
+        </button>
+
+        <!-- 3c. Doctors -->
+        <button type="button" onclick="switchTab('doctors')" id="nav-tab-doctors" title="Doctors" class="sidebar-nav-btn has-rail-tooltip relative cursor-pointer w-full h-9 px-3 rounded-xl flex items-center transition hover:bg-black/5 dark:hover:bg-white/10 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 active:scale-95">
+          <div class="flex items-center gap-3 w-full justify-start sidebar-btn-inner pointer-events-none">
+            <svg class="w-5 h-5 flex-shrink-0 pointer-events-none text-rose-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
+            <span class="sidebar-text font-medium text-sm truncate">Doctors</span>
+          </div>
+          <span class="sidebar-tooltip">Doctors</span>
         </button>
 
         <!-- 4. Accounts -->
@@ -1030,6 +1042,29 @@
     </div>
 
     <!-- TASK MANAGEMENT TAB -->
+    <!-- Doctors View -->
+    <div id="view-doctors" class="flex-1 overflow-y-auto custom-scroll p-6 pb-24 hidden">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Doctors</h1>
+            <p class="text-sm text-zinc-500 dark:text-zinc-400">Direct Google Sheet synced (CRM_Doctors)</p>
+          </div>
+          <button type="button" onclick="loadDoctors()" class="px-3 py-1.5 rounded-xl border text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer" style="border-color: var(--border); color: var(--text);">Refresh</button>
+        </div>
+        <div class="rounded-2xl border p-5 space-y-4" style="background-color: var(--card-bg); border-color: var(--border);">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <input id="doc-name" type="text" placeholder="Doctor Name *" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
+            <input id="doc-specialty" type="text" placeholder="Specialty (e.g. Ortho)" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
+            <input id="doc-phone" type="text" placeholder="Phone *" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
+            <input id="doc-clinic" type="text" placeholder="Clinic / Hospital" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
+            <button type="button" onclick="saveDoctorForm()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">+ Save Doctor</button>
+          </div>
+          <div id="doctors-list-body" class="divide-y text-xs" style="border-color: var(--border);"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- Projects View -->
     <div id="view-projects" class="flex-1 overflow-y-auto custom-scroll p-6 pb-24 hidden">
       <div class="max-w-7xl mx-auto space-y-6">
@@ -2163,25 +2198,6 @@
                     </p>
                   </div>
                 </div>
-              </div>
-
-              <!-- Doctors List Card (Direct Google Sheet CRM_Doctors) -->
-              <div class="rounded-2xl border p-4 sm:p-5 space-y-4" style="background-color: var(--card-bg); border-color: var(--border);">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 class="text-sm sm:text-base font-bold" style="color: var(--text);">Doctors List</h3>
-                    <p class="text-xs text-zinc-500">Direct Google Sheet synced (CRM_Doctors)</p>
-                  </div>
-                  <button type="button" onclick="loadDoctors()" class="px-3 py-1.5 rounded-xl border text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer" style="border-color: var(--border); color: var(--text);">Refresh</button>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-                  <input id="doc-name" type="text" placeholder="Doctor Name *" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
-                  <input id="doc-specialty" type="text" placeholder="Specialty (e.g. Ortho)" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
-                  <input id="doc-phone" type="text" placeholder="Phone *" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
-                  <input id="doc-clinic" type="text" placeholder="Clinic / Hospital" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
-                  <button type="button" onclick="saveDoctorForm()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">+ Save Doctor</button>
-                </div>
-                <div id="doctors-list-body" class="divide-y text-xs" style="border-color: var(--border);"></div>
               </div>
 
               <!-- Recent Calls Card Directly Below Dialer -->
@@ -4669,7 +4685,7 @@
       const bottomControls = document.getElementById('sidebar-bottom-controls');
       const userBtn = document.getElementById('sidebar-user-btn');
 
-      ['nav-tab-dashboard', 'nav-tab-salary', 'nav-tab-more'].forEach(id => {
+      ['nav-tab-dashboard', 'nav-tab-salary', 'nav-tab-doctors', 'nav-tab-more'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', !isSidebarExpanded);
       });
@@ -4921,7 +4937,16 @@
         if (viewClients) viewClients.classList.remove('hidden');
         activateBtn(tabClients);
         loadClients(); try { if (!document.getElementById("view-dashboard")?.classList.contains("hidden")) loadDashboard(); } catch(e){}
+      } else if (tab === 'doctors') {
+        const viewDoctors = document.getElementById('view-doctors');
+        [viewAgent, viewDashboard, viewClients, viewStaff, viewTasks, viewProjects, viewAccounts, viewSalary, viewHistory, viewAttendance, viewInvoices, viewProposals, viewTickets, viewMeetings, viewContracts, viewCalling].forEach(v => { if (v) v.classList.add('hidden'); });
+        if (viewDoctors) viewDoctors.classList.remove('hidden');
+        const tabDoctors = document.getElementById('nav-tab-doctors');
+        if (tabDoctors) tabDoctors.classList.add('bg-black/5', 'dark:bg-white/10', 'text-zinc-900', 'dark:text-zinc-100');
+        loadDoctors();
       } else if (tab === 'projects') {
+        const viewDoctors = document.getElementById('view-doctors');
+        if (viewDoctors) viewDoctors.classList.add('hidden');
         [viewAgent, viewDashboard, viewClients, viewStaff, viewTasks, viewAccounts, viewSalary, viewHistory, viewAttendance, viewInvoices, viewProposals, viewTickets, viewMeetings, viewContracts, viewCalling].forEach(v => { if (v) v.classList.add('hidden'); });
         if (viewProjects) viewProjects.classList.remove('hidden');
         const tabProjects = document.getElementById('nav-tab-projects');
@@ -12596,6 +12621,7 @@
       -moz-osx-font-smoothing: grayscale;
     }
     #main-sidebar.w-16 #nav-tab-salary,
+    #main-sidebar.w-16 #nav-tab-doctors,
     #main-sidebar.w-16 #nav-tab-more { display: none !important; }
   </style>
 </head>
