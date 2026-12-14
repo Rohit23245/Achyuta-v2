@@ -6243,6 +6243,19 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(json.dumps(projects).encode("utf-8"))
             return
+        elif self.path == "/api/doctors":
+            doctors = read_vault_direct_from_sheet("CRM_Doctors")
+            if doctors is None:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Google Sheet not connected or read failed"}).encode("utf-8"))
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(doctors).encode("utf-8"))
+            return
         elif self.path == "/api/staff":
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -6642,6 +6655,37 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 projects = [pr for pr in projects if str(pr.get("id")) != pid]
                 ok = write_vault_direct_to_sheet("CRM_Projects", projects)
                 self._send_json({"success": bool(ok), "projects": projects}, status=200 if ok else 500)
+                return
+            self._send_json({"success": False, "error": "Invalid action"}, status=400)
+            return
+
+        elif self.path == "/api/doctors":
+            content_length = int(self.headers.get('Content-Length', 0))
+            body = self.rfile.read(content_length).decode('utf-8') if content_length > 0 else "{}"
+            payload = json.loads(body)
+            action = payload.get("action", "add")
+            doctors = read_vault_direct_from_sheet("CRM_Doctors")
+            if doctors is None:
+                self._send_json({"success": False, "error": "Google Sheet not connected or read failed"}, status=500)
+                return
+            if action == "add":
+                new_doc = {
+                    "id": f"DOC-{int(time.time()) % 100000}",
+                    "name": str(payload.get("name") or "").strip(),
+                    "specialty": str(payload.get("specialty") or "").strip(),
+                    "phone": str(payload.get("phone") or "").strip(),
+                    "clinic": str(payload.get("clinic") or "").strip(),
+                    "created_at": datetime.now().strftime("%Y-%m-%d")
+                }
+                doctors.insert(0, new_doc)
+                ok = write_vault_direct_to_sheet("CRM_Doctors", doctors)
+                self._send_json({"success": bool(ok), "doctor": new_doc, "doctors": doctors}, status=200 if ok else 500)
+                return
+            elif action == "delete":
+                did = str(payload.get("id") or "")
+                doctors = [d for d in doctors if str(d.get("id")) != did]
+                ok = write_vault_direct_to_sheet("CRM_Doctors", doctors)
+                self._send_json({"success": bool(ok), "doctors": doctors}, status=200 if ok else 500)
                 return
             self._send_json({"success": False, "error": "Invalid action"}, status=400)
             return
