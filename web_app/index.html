@@ -4657,6 +4657,11 @@
       const bottomControls = document.getElementById('sidebar-bottom-controls');
       const userBtn = document.getElementById('sidebar-user-btn');
 
+      ['nav-tab-dashboard', 'nav-tab-tasks', 'nav-tab-salary', 'nav-tab-more'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !isSidebarExpanded);
+      });
+
       if (isSidebarExpanded) {
         // Expand to full sidebar
         sidebar.classList.remove('w-16', 'px-2');
