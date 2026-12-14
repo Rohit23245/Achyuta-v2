@@ -4490,14 +4490,66 @@ def handle_vobiz_stream_ws(handler, query_params):
     import queue as _q
     vobiz_audio_out_q = _q.Queue()
     def _vobiz_audio_sender_worker():
+        import struct
+        pending_pcm = bytearray()
+        chunk_size = 960  # 20ms of 24kHz 16-bit mono PCM
+        frame_duration = 0.020
+        next_time = None
+
+        def _send_frame_chunk(chunk):
+            nonlocal next_time
+            if chunk:
+                n_s = len(chunk) // 2
+                if n_s >= 3:
+                    smp = struct.unpack(f"<{n_s}h", chunk[:n_s * 2])
+                    interp = []
+                    for j in range(0, n_s - 2, 3):
+                        interp.append(smp[j])
+                        interp.append((smp[j + 1] + smp[j + 2]) // 2)
+                    rec_16k = struct.pack(f"<{len(interp)}h", *interp)
+                    with rec_lock:
+                        call_recording_pcm.extend(rec_16k)
+            frame = {
+                "event": "playAudio",
+                "streamId": str(stream_id) if stream_id else "",
+                "media": {
+                    "contentType": "audio/x-l16",
+                    "sampleRate": 24000,
+                    "payload": base64.b64encode(chunk).decode("ascii")
+                }
+            }
+            send_ws_frame(raw_sock, 0x1, json.dumps(frame))
+            if next_time is None:
+                next_time = time.monotonic()
+            next_time += frame_duration
+            sleep_dur = next_time - time.monotonic()
+            if sleep_dur > 0:
+                time.sleep(sleep_dur)
+            else:
+                next_time = time.monotonic()
+
         while True:
-            item = vobiz_audio_out_q.get()
+            try:
+                item = vobiz_audio_out_q.get(timeout=0.05)
+            except _q.Empty:
+                # Flush any remaining tail bytes only when queue is idle
+                if pending_pcm:
+                    _send_frame_chunk(bytes(pending_pcm))
+                    pending_pcm.clear()
+                next_time = None
+                continue
             if item is None:
+                if pending_pcm:
+                    _send_frame_chunk(bytes(pending_pcm))
+                    pending_pcm.clear()
                 break
             try:
-                stream_audio_bytes(item)
-            except Exception:
-                pass
+                pending_pcm.extend(item)
+                while len(pending_pcm) >= chunk_size:
+                    _send_frame_chunk(bytes(pending_pcm[:chunk_size]))
+                    del pending_pcm[:chunk_size]
+            except Exception as ex:
+                print(f"[Vobiz Stream] Audio sender error: {ex}", flush=True)
     threading.Thread(target=_vobiz_audio_sender_worker, daemon=True).start()
     print(f"[Vobiz Stream] Live 2-way Voice AI Connected & Pre-warmed for {cust_name} ({phone}). Ready to listen immediately.", flush=True)
     call_recording_pcm = bytearray()
@@ -4741,7 +4793,7 @@ def handle_vobiz_stream_ws(handler, query_params):
 
                                         # Re-enter continuous listening state
                                         print(f"[Vobiz Stream] Turn {current_step_index} delivered. Listening for caller response...", flush=True)
-                                        if len(flow_steps) >= 2 and current_step_index >= (len(flow_steps) - 1):
+                                        if len(flow_steps) >= 1 and current_step_index >= (len(flow_steps) - 1):
                                             print(f"[Vobiz Stream] Last flow step ({len(flow_steps)}) completed. Waiting for audio playback before auto-ending call...", flush=True)
                                             wait_sec = max(0.0, bot_playback_until - time.time()) + 0.6
                                             if wait_sec > 0:
@@ -4759,9 +4811,12 @@ def handle_vobiz_stream_ws(handler, query_params):
                                             time.sleep(min(wait_s, 15.0))
                                             if call_id:
                                                 try:
-                                                    requests.delete(f"https://api.vobiz.ai/api/v1/Account/{VOBIZ_AUTH_ID}/Call/{call_id}/", headers={"X-Auth-ID": VOBIZ_AUTH_ID, "X-Auth-Token": VOBIZ_AUTH_TOKEN}, timeout=5)
-                                                except Exception:
-                                                    pass
+                                                    del_resp = requests.delete(f"https://api.vobiz.ai/api/v1/Account/{VOBIZ_AUTH_ID}/Call/{call_id}/", headers={"X-Auth-ID": VOBIZ_AUTH_ID, "X-Auth-Token": VOBIZ_AUTH_TOKEN}, timeout=5)
+                                                    print(f"[Vobiz Stream] Auto-hangup DELETE Call/{call_id}/ -> status={del_resp.status_code}, body={del_resp.text[:200]}", flush=True)
+                                                except Exception as hang_err:
+                                                    print(f"[Vobiz Stream] Auto-hangup DELETE error for {call_id}: {hang_err}", flush=True)
+                                            else:
+                                                print("[Vobiz Stream] Warning: call_id is empty, cannot send Vobiz DELETE hangup.", flush=True)
                                             break
                                         state = "LISTENING_FOR_SPEECH"
                                         speech_detected = False
@@ -5782,7 +5837,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 self.send_response(302)
                 if user_email:
                     self.send_header('Set-Cookie', f'achyuta_user={urllib.parse.quote(user_email)}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax')
-                self.send_header('Location', '/?tab=meetings')
+                self.send_header('Location', '/?tab=agent')
                 self.end_headers()
             except Exception as e:
                 self.send_response(500)
