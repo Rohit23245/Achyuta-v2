@@ -4192,7 +4192,7 @@
     };
 
     function initUserSession() {
-      if (window.location.search.includes('tab=meetings')) {
+      if (window.location.search.includes('tab=agent') || window.location.search.includes('tab=meetings')) {
         try { localStorage.setItem('achyuta_is_logged_in', 'true'); } catch (e) {}
       }
       fetch('/api/google/status').then(r => r.json()).then(d => {
