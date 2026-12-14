@@ -1027,29 +1027,6 @@
     </div>
 
     <!-- TASK MANAGEMENT TAB -->
-    <!-- Doctors View -->
-    <div id="view-doctors" class="flex-1 overflow-y-auto custom-scroll p-6 pb-24 hidden">
-      <div class="max-w-5xl mx-auto space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Doctors</h1>
-            <p class="text-sm text-zinc-500 dark:text-zinc-400">Direct Google Sheet synced (CRM_Doctors)</p>
-          </div>
-          <button type="button" onclick="loadDoctors()" class="px-3 py-1.5 rounded-xl border text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer" style="border-color: var(--border); color: var(--text);">Refresh</button>
-        </div>
-        <div class="rounded-2xl border p-5 space-y-4" style="background-color: var(--card-bg); border-color: var(--border);">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-            <input id="doc-name" type="text" placeholder="Doctor Name *" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
-            <input id="doc-specialty" type="text" placeholder="Specialty (e.g. Ortho)" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
-            <input id="doc-phone" type="text" placeholder="Phone *" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
-            <input id="doc-clinic" type="text" placeholder="Clinic / Hospital" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
-            <button type="button" onclick="saveDoctorForm()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">+ Save Doctor</button>
-          </div>
-          <div id="doctors-list-body" class="divide-y text-xs" style="border-color: var(--border);"></div>
-        </div>
-      </div>
-    </div>
-
     <!-- Projects View -->
     <div id="view-projects" class="flex-1 overflow-y-auto custom-scroll p-6 pb-24 hidden">
       <div class="max-w-7xl mx-auto space-y-6">
@@ -2022,7 +1999,7 @@
                 </button>
 
                 <!-- Tab 2b: Doctors -->
-                <button type="button" onclick="switchTab('doctors')" id="cportal-tab-doctors" class="cportal-nav-btn h-10 px-3.5 rounded-xl text-xs font-medium flex items-center justify-start gap-2.5 transition cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 border border-transparent text-zinc-400 hover:text-emerald-500 whitespace-nowrap">
+                <button type="button" onclick="switchCallingPortalTab('doctors'); loadDoctors();" id="cportal-tab-doctors" class="cportal-nav-btn h-10 px-3.5 rounded-xl text-xs font-medium flex items-center justify-start gap-2.5 transition cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 border border-transparent text-zinc-400 hover:text-emerald-500 whitespace-nowrap">
                   <svg class="w-4 h-4 flex-shrink-0 text-emerald-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
                   </svg>
@@ -2242,6 +2219,27 @@
             </div>
 
             <!-- SUB-PANEL: CREATE / MANAGE CALLING LIST INLINE -->
+            <!-- SUB-PANEL 2b: DOCTORS LIST -->
+            <div id="cportal-panel-doctors" class="cportal-subpanel space-y-4 hidden">
+              <div class="rounded-2xl border p-5 space-y-4" style="background-color: var(--card-bg); border-color: var(--border);">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="text-base font-bold" style="color: var(--text);">Doctors List</h3>
+                    <p class="text-xs text-zinc-500">Direct Google Sheet synced (CRM_Doctors)</p>
+                  </div>
+                  <button type="button" onclick="loadDoctors()" class="px-3 py-1.5 rounded-xl border text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer" style="border-color: var(--border); color: var(--text);">Refresh</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                  <input id="doc-name" type="text" placeholder="Doctor Name *" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
+                  <input id="doc-specialty" type="text" placeholder="Specialty (e.g. Ortho)" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
+                  <input id="doc-phone" type="text" placeholder="Phone *" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
+                  <input id="doc-clinic" type="text" placeholder="Clinic / Hospital" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
+                  <button type="button" onclick="saveDoctorForm()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">+ Save Doctor</button>
+                </div>
+                <div id="doctors-list-body" class="divide-y text-xs" style="border-color: var(--border);"></div>
+              </div>
+            </div>
+
             <div id="cportal-panel-createlist" class="cportal-subpanel space-y-4 hidden">
               <div class="rounded-2xl border p-5 sm:p-6 shadow-sm space-y-4" style="background-color: var(--card-bg); border-color: var(--border-color);">
                 <div class="flex items-center justify-between pb-3 border-b flex-wrap gap-2" style="border-color: var(--border-color);">
