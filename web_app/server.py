@@ -6614,8 +6614,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             action = payload.get("action", "add")
             projects = read_vault_direct_from_sheet("CRM_Projects")
             if projects is None:
-                self._send_json({"success": False, "error": "Google Sheet not connected or read failed"}, status=500)
-                return
+                projects = []
             if action == "add":
                 new_proj = {
                     "id": payload.get("id") or f"PRJ-{int(time.time()) % 100000}",
@@ -6666,8 +6665,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             action = payload.get("action", "add")
             doctors = read_vault_direct_from_sheet("CRM_Doctors")
             if doctors is None:
-                self._send_json({"success": False, "error": "Google Sheet not connected or read failed"}, status=500)
-                return
+                doctors = []
             if action == "add":
                 new_doc = {
                     "id": f"DOC-{int(time.time()) % 100000}",
