@@ -2234,7 +2234,7 @@
                   <input id="doc-specialty" type="text" placeholder="Specialty (e.g. Ortho)" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
                   <input id="doc-phone" type="text" placeholder="Phone *" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
                   <input id="doc-clinic" type="text" placeholder="Clinic / Hospital" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
-                  <button type="button" onclick="saveDoctorForm()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">+ Save Doctor</button>
+                  <button id="btn-save-doctor" type="button" onclick="saveDoctorForm()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">+ Save Doctor</button>
                 </div>
                 <div id="doctors-list-body" class="divide-y text-xs" style="border-color: var(--border);"></div>
               </div>
@@ -15764,15 +15764,23 @@
       const phone = document.getElementById('doc-phone')?.value.trim();
       const clinic = document.getElementById('doc-clinic')?.value.trim();
       if (!name || !phone) { showScreenToast('Doctor name and phone are required.'); return; }
-      const res = await fetch('/api/doctors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', name, specialty, phone, clinic }) });
-      const data = await res.json();
-      if (data.success) {
-        _doctorsList = data.doctors || [];
-        renderDoctors();
-        ['doc-name', 'doc-specialty', 'doc-phone', 'doc-clinic'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-        showScreenToast('Doctor saved to Google Sheet!');
-      } else {
-        showScreenToast(data.error || 'Failed to save doctor');
+      const btn = document.getElementById('btn-save-doctor');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+      try {
+        const res = await fetch('/api/doctors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', name, specialty, phone, clinic }) });
+        const data = await res.json();
+        if (data.success) {
+          _doctorsList = data.doctors || [];
+          renderDoctors();
+          ['doc-name', 'doc-specialty', 'doc-phone', 'doc-clinic'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+          showScreenToast('Doctor saved to Google Sheet!');
+        } else {
+          showScreenToast(data.error || 'Failed to save doctor');
+        }
+      } catch (e) {
+        showScreenToast('Network error while saving doctor');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '+ Save Doctor'; }
       }
     }
     async function deleteDoctor(id) {
