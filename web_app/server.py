@@ -6665,15 +6665,24 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 }
                 doctors.insert(0, new_doc)
                 ok = write_vault_direct_to_sheet("CRM_Doctors", doctors)
-                self._send_json({"success": bool(ok), "doctor": new_doc, "doctors": doctors}, status=200 if ok else 500)
+                self.send_response(200 if ok else 500)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"success": bool(ok), "doctor": new_doc, "doctors": doctors}).encode("utf-8"))
                 return
             elif action == "delete":
                 did = str(payload.get("id") or "")
                 doctors = [d for d in doctors if str(d.get("id")) != did]
                 ok = write_vault_direct_to_sheet("CRM_Doctors", doctors)
-                self._send_json({"success": bool(ok), "doctors": doctors}, status=200 if ok else 500)
+                self.send_response(200 if ok else 500)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"success": bool(ok), "doctors": doctors}).encode("utf-8"))
                 return
-            self._send_json({"success": False, "error": "Invalid action"}, status=400)
+            self.send_response(400)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"success": False, "error": "Invalid action"}).encode("utf-8"))
             return
 
         elif self.path.startswith("/voice-webhook/second-response"):
