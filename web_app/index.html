@@ -384,7 +384,7 @@
         <button type="button" onclick="switchTab('dashboard')" id="nav-tab-dashboard" title="Executive Dashboard" class="sidebar-nav-btn has-rail-tooltip relative cursor-pointer w-full h-9 px-3 rounded-xl flex items-center transition hover:bg-black/5 dark:hover:bg-white/10 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 active:scale-95">
           <div class="flex items-center gap-3 w-full justify-start sidebar-btn-inner pointer-events-none">
             <svg class="w-5 h-5 flex-shrink-0 pointer-events-none text-sky-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
             </svg>
             <span class="sidebar-text font-medium text-sm truncate">Dashboard</span>
           </div>
@@ -450,7 +450,7 @@
         <button type="button" onclick="toggleMoreModules()" id="nav-tab-more" title="More Modules" class="sidebar-nav-btn has-rail-tooltip relative cursor-pointer w-full h-9 px-3 rounded-xl flex items-center transition hover:bg-black/5 dark:hover:bg-white/10 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 active:scale-95">
           <div class="flex items-center gap-3 w-full justify-start sidebar-btn-inner pointer-events-none">
             <svg class="w-5 h-5 flex-shrink-0 pointer-events-none text-teal-600 dark:text-teal-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM12.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM18.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
             </svg>
             <span class="sidebar-text font-medium text-sm truncate flex-1 text-left">More</span>
             <svg id="more-chevron-svg" class="sidebar-text w-3.5 h-3.5 text-zinc-400 transition-transform duration-200 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -4897,6 +4897,7 @@
         activateBtn(tabClients);
         loadClients(); try { if (!document.getElementById("view-dashboard")?.classList.contains("hidden")) loadDashboard(); } catch(e){}
       } else if (tab === 'projects') {
+        [viewAgent, viewDashboard, viewClients, viewStaff, viewTasks, viewAccounts, viewSalary, viewHistory, viewAttendance, viewInvoices, viewProposals, viewTickets, viewMeetings, viewContracts, viewCalling].forEach(v => { if (v) v.classList.add('hidden'); });
         if (viewProjects) viewProjects.classList.remove('hidden');
         const tabProjects = document.getElementById('nav-tab-projects');
         if (tabProjects) tabProjects.classList.add('bg-black/5', 'dark:bg-white/10', 'text-zinc-900', 'dark:text-zinc-100');
