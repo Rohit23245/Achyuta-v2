@@ -6820,7 +6820,7 @@
 
     function switchCallingPortalTab(tabKey) {
       try { localStorage.setItem('achyuta_calling_subtab', tabKey); } catch (e) {}
-      const tabs = ['dialer', 'createlist', 'settings', 'flow', 'history'];
+      const tabs = ['dialer', 'createlist', 'doctors', 'settings', 'flow', 'history'];
       tabs.forEach(t => {
         const btn = document.getElementById(`cportal-tab-${t}`);
         const mobBtn = document.getElementById(`cportal-mobtab-${t}`);
