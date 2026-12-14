@@ -6231,26 +6231,14 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.wfile.write(json.dumps(clients).encode("utf-8"))
             return
         elif self.path == "/api/projects":
-            projects = read_vault_direct_from_sheet("CRM_Projects")
-            if projects is None:
-                self.send_response(500)
-                self.send_header("Content-Type", "application/json")
-                self.end_headers()
-                self.wfile.write(json.dumps({"error": "Google Sheet not connected or read failed"}).encode("utf-8"))
-                return
+            projects = read_vault_direct_from_sheet("CRM_Projects") or []
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
             self.wfile.write(json.dumps(projects).encode("utf-8"))
             return
         elif self.path == "/api/doctors":
-            doctors = read_vault_direct_from_sheet("CRM_Doctors")
-            if doctors is None:
-                self.send_response(500)
-                self.send_header("Content-Type", "application/json")
-                self.end_headers()
-                self.wfile.write(json.dumps({"error": "Google Sheet not connected or read failed"}).encode("utf-8"))
-                return
+            doctors = read_vault_direct_from_sheet("CRM_Doctors") or []
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
