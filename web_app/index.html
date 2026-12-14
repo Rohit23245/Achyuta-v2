@@ -313,7 +313,6 @@
       -moz-osx-font-smoothing: grayscale;
     }
     #main-sidebar.w-16 #nav-tab-salary,
-    #main-sidebar.w-16 #nav-tab-doctors,
     #main-sidebar.w-16 #nav-tab-more { display: none !important; }
   </style>
 </head>
@@ -429,17 +428,6 @@
             <span class="sidebar-text font-medium text-sm truncate">Projects</span>
           </div>
           <span class="sidebar-tooltip">Projects</span>
-        </button>
-
-        <!-- 3c. Doctors -->
-        <button type="button" onclick="switchTab('doctors')" id="nav-tab-doctors" title="Doctors" class="sidebar-nav-btn has-rail-tooltip relative cursor-pointer w-full h-9 px-3 rounded-xl flex items-center transition hover:bg-black/5 dark:hover:bg-white/10 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 active:scale-95">
-          <div class="flex items-center gap-3 w-full justify-start sidebar-btn-inner pointer-events-none">
-            <svg class="w-5 h-5 flex-shrink-0 pointer-events-none text-rose-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-            </svg>
-            <span class="sidebar-text font-medium text-sm truncate">Doctors</span>
-          </div>
-          <span class="sidebar-tooltip">Doctors</span>
         </button>
 
         <!-- 4. Accounts -->
@@ -2034,6 +2022,14 @@
                     <span class="truncate">Create List</span>
                   </div>
                   <span id="calling-lists-count-badge" class="text-[10px] px-1.5 py-0.2 rounded-full font-mono bg-teal-500/10 text-teal-600 dark:text-teal-400 font-bold">0</span>
+                </button>
+
+                <!-- Tab 2b: Doctors -->
+                <button type="button" onclick="switchTab('doctors')" id="cportal-tab-doctors" class="cportal-nav-btn h-10 px-3.5 rounded-xl text-xs font-medium flex items-center justify-start gap-2.5 transition cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 border border-transparent text-zinc-400 hover:text-emerald-500 whitespace-nowrap">
+                  <svg class="w-4 h-4 flex-shrink-0 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                  </svg>
+                  <span class="truncate">Doctors</span>
                 </button>
 
                 <!-- Tab 3: Agent Settings -->
@@ -4685,7 +4681,7 @@
       const bottomControls = document.getElementById('sidebar-bottom-controls');
       const userBtn = document.getElementById('sidebar-user-btn');
 
-      ['nav-tab-dashboard', 'nav-tab-salary', 'nav-tab-doctors', 'nav-tab-more'].forEach(id => {
+      ['nav-tab-dashboard', 'nav-tab-salary', 'nav-tab-more'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', !isSidebarExpanded);
       });
@@ -12621,7 +12617,6 @@
       -moz-osx-font-smoothing: grayscale;
     }
     #main-sidebar.w-16 #nav-tab-salary,
-    #main-sidebar.w-16 #nav-tab-doctors,
     #main-sidebar.w-16 #nav-tab-more { display: none !important; }
   </style>
 </head>
