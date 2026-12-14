@@ -12629,62 +12629,6 @@
           <div class="section-title">Terms & Conditions</div>
           <p style="font-size: 12px; color: #71717a;">This proposal is valid for 30 days. Payment is due upon project completion. All services are subject to the terms of service of ${escapeHtml(cfg.company_name)}.</p>
 
-  <script>
-    let _doctorsList = [];
-    async function loadDoctors() {
-      try {
-        const res = await fetch('/api/doctors');
-        const data = await res.json();
-        _doctorsList = Array.isArray(data) ? data : [];
-        renderDoctors();
-      } catch (e) { console.error('loadDoctors error:', e); }
-    }
-    function renderDoctors() {
-      const box = document.getElementById('doctors-list-body');
-      if (!box) return;
-      if (!_doctorsList.length) {
-        box.innerHTML = '<div class="py-4 text-center text-zinc-400">No doctors saved yet.</div>';
-        return;
-      }
-      box.innerHTML = _doctorsList.map(d => `
-        <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="font-semibold" style="color: var(--text);">${d.name || ''}</span>
-            <span class="text-zinc-500 ml-2">${d.specialty || ''}</span>
-            <div class="text-zinc-400">${d.phone || ''} ${d.clinic ? '• ' + d.clinic : ''}</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="const inp = document.getElementById('simple-call-phone') || document.querySelector('#view-calling input[type=tel], #view-calling input[placeholder*=Phone]'); if(inp){ inp.value='${(d.phone||'').replace(/'/g, '')}'; inp.focus(); showScreenToast('Phone loaded!'); }" class="px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-600 font-medium cursor-pointer">Call</button>
-            <button type="button" onclick="deleteDoctor('${d.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 font-medium cursor-pointer">Delete</button>
-          </div>
-        </div>
-      `).join('');
-    }
-    async function saveDoctorForm() {
-      const name = document.getElementById('doc-name')?.value.trim();
-      const specialty = document.getElementById('doc-specialty')?.value.trim();
-      const phone = document.getElementById('doc-phone')?.value.trim();
-      const clinic = document.getElementById('doc-clinic')?.value.trim();
-      if (!name || !phone) { showScreenToast('Doctor name and phone are required.'); return; }
-      const res = await fetch('/api/doctors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', name, specialty, phone, clinic }) });
-      const data = await res.json();
-      if (data.success) {
-        _doctorsList = data.doctors || [];
-        renderDoctors();
-        ['doc-name', 'doc-specialty', 'doc-phone', 'doc-clinic'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-        showScreenToast('Doctor saved to Google Sheet!');
-      } else {
-        showScreenToast(data.error || 'Failed to save doctor');
-      }
-    }
-    async function deleteDoctor(id) {
-      if (!confirm('Delete this doctor?')) return;
-      const res = await fetch('/api/doctors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', id }) });
-      const data = await res.json();
-      if (data.success) { _doctorsList = data.doctors || []; renderDoctors(); showScreenToast('Doctor deleted!'); }
-    }
-    document.addEventListener('DOMContentLoaded', () => { setTimeout(loadDoctors, 1500); });
-  </script>
 </body>
         </html>
       `);
