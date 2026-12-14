@@ -4221,6 +4221,7 @@
         openLoginModal();
       } else {
         closeLoginModal();
+        if (typeof switchTab === 'function') switchTab('agent');
       }
     }
 
@@ -4315,6 +4316,7 @@
         sessionStorage.setItem('achyuta_is_logged_in', 'true');
         applyUserSession();
         closeLoginModal();
+        if (typeof switchTab === 'function') switchTab('agent');
         if (passInput) passInput.value = '';
         // Direct redirect to Achyuta Dashboard immediately upon login
         try {
