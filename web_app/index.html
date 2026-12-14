@@ -305,6 +305,11 @@
       td:last-child a { display: none !important; }
     }
   </style>
+  <style>
+    #sidebar.collapsed #nav-tab-accounts,
+    #sidebar.collapsed #nav-tab-salary,
+    #sidebar.collapsed #nav-tab-projects { display: none !important; }
+  </style>
 </head>
 <body onclick="unlockAudioEngine()" class="flex h-screen overflow-hidden antialiased light-mode" style="background-color: var(--bg); color: var(--text);">
 
@@ -443,7 +448,7 @@
         </button>
 
         <!-- 6. More Toggle Button (Expands additional modules directly underneath) -->
-        <button type="button" onclick="toggleMoreModules()" id="nav-tab-more" title="More Modules" class="sidebar-nav-btn has-rail-tooltip relative cursor-pointer w-full h-9 px-3 rounded-xl flex items-center transition hover:bg-black/5 dark:hover:bg-white/10 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 active:scale-95">
+        <button type="button" onclick="toggleMoreModules()" id="nav-tab-more" title="More Modules" class="hidden sidebar-nav-btn has-rail-tooltip relative cursor-pointer w-full h-9 px-3 rounded-xl items-center transition hover:bg-black/5 dark:hover:bg-white/10 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 active:scale-95">
           <div class="flex items-center gap-3 w-full justify-start sidebar-btn-inner pointer-events-none">
             <svg class="w-5 h-5 flex-shrink-0 pointer-events-none text-teal-600 dark:text-teal-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM12.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM18.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"/>
@@ -12564,6 +12569,11 @@
       td:last-child { overflow: visible !important; white-space: nowrap !important; }
       td:last-child a { display: none !important; }
     }
+  </style>
+  <style>
+    #sidebar.collapsed #nav-tab-accounts,
+    #sidebar.collapsed #nav-tab-salary,
+    #sidebar.collapsed #nav-tab-projects { display: none !important; }
   </style>
 </head>
         <body>
