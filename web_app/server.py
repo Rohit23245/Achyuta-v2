@@ -110,8 +110,10 @@ def read_vault_direct_from_sheet(tab_name, user_dir=None):
         if not sid or not os.path.exists(tok_p):
             return None
         creds = Credentials.from_authorized_user_file(tok_p, GOOGLE_SCOPES)
+        import httplib2, google_auth_httplib2
         from googleapiclient.discovery import build
-        sheets = build("sheets", "v4", credentials=creds)
+        authed_http = google_auth_httplib2.AuthorizedHttp(creds, http=httplib2.Http(timeout=5))
+        sheets = build("sheets", "v4", http=authed_http, cache_discovery=False)
         res = sheets.spreadsheets().values().get(spreadsheetId=sid, range=f"{tab_name}!A:B").execute()
         vals = res.get("values", [])
         return [json.loads(r[1]) for r in vals[1:] if len(r) >= 2 and r[1]]
@@ -134,8 +136,10 @@ def write_vault_direct_to_sheet(tab_name, items, user_dir=None):
             if not sid or not os.path.exists(tok_p):
                 return
             creds = Credentials.from_authorized_user_file(tok_p, GOOGLE_SCOPES)
+            import httplib2, google_auth_httplib2
             from googleapiclient.discovery import build
-            sheets = build("sheets", "v4", credentials=creds, cache_discovery=False)
+            authed_http = google_auth_httplib2.AuthorizedHttp(creds, http=httplib2.Http(timeout=8))
+            sheets = build("sheets", "v4", http=authed_http, cache_discovery=False)
             meta = sheets.spreadsheets().get(spreadsheetId=sid).execute()
             titles = [s["properties"]["title"] for s in meta.get("sheets", [])]
             if tab_name not in titles:
