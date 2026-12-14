@@ -1163,6 +1163,18 @@ def execute_agent_database_operation(prompt):
                 if res.get("success"):
                     return True, res.get("message", f"Client 'New Lead' ({digits}) added."), {"action": "add_client"}
 
+    # Fast Instant Execution: Lookup client lead status by 10-digit phone
+    if re.search(r'\b(status|stage|detail|details|info|batao|kya\s+hai)\b', p_lower):
+        ph_m = re.search(r'(?<!\d)(\d[\d\s-]{8,12}\d)(?!\d)', p)
+        if ph_m:
+            digits = re.sub(r'\D', '', ph_m.group(1))
+            if len(digits) == 10:
+                clients = read_vault_direct_from_sheet("CRM_Clients") or []
+                match = next((c for c in clients if re.sub(r'\D', '', str(c.get("phone", "")))[-10:] == digits), None)
+                if match:
+                    return True, f"Client **{match.get('name', 'Unknown')}** ({digits}) ka lead status **{match.get('status', 'New Lead')}** hai.", {"action": "lookup_client"}
+                return True, f"Phone number `{digits}` ke saath koi client record nahi mila.", {"action": "lookup_client"}
+
     # Fast Instant Execution: Meeting scheduling
     # e.g. "Nikhile ke saath meeting karni hai merring shedye kar do mere liye", "schedule meeting with Nikhil", "Nikhil ke sath meeting fix karo"
     is_explicit_task_request = bool(re.search(r'\b(task|kaam|assign)\b', p_lower))
