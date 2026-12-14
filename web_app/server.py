@@ -4272,9 +4272,11 @@ class LiveGeminiBidiSession:
         except Exception:
             pass
 
+CLONE_TTS_URL = os.environ.get("CLONE_TTS_URL", "https://fineness-confusing-jokester.ngrok-free.dev").rstrip("/")
+
 def get_pcm24_from_text(text):
     """
-    Retrieves or generates 24kHz raw PCM bytes directly from Gemini TTS with disk caching.
+    Retrieves or generates 24kHz raw PCM bytes from Colab XTTS-v2 (if online) or Gemini TTS with disk caching.
     Guarantees instant (<20ms) audio playback for pre-generated greetings.
     """
     if not text or not text.strip():
@@ -4293,7 +4295,23 @@ def get_pcm24_from_text(text):
                 if len(cached_bytes) > 0:
                     return cached_bytes
 
-        # Fresh generation from Gemini Live Native Audio API
+        # 1. Try Colab XTTS-v2 Voice Cloning Server first (if configured & online)
+        if CLONE_TTS_URL:
+            try:
+                resp = requests.post(
+                    f"{CLONE_TTS_URL}/clone_tts",
+                    json={"text": clean, "language": "hi"},
+                    headers={"ngrok-skip-browser-warning": "true"},
+                    timeout=15
+                )
+                if resp.status_code == 200 and resp.content and len(resp.content) > 100:
+                    with open(raw_path, "wb") as f:
+                        f.write(resp.content)
+                    return resp.content
+            except Exception as ce:
+                print(f"[Clone TTS] Fallback to Gemini TTS ({ce})", flush=True)
+
+        # 2. Fallback: Fresh generation from Gemini Live Native Audio API
         b64_audio, err = generate_gemini_voice_audio(clean)
         if b64_audio and not err:
             wav_bytes = base64.b64decode(b64_audio)
@@ -5954,17 +5972,9 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             logs = get_ai_call_logs_data()
             rec_dir = os.path.join(os.path.dirname(__file__), "recordings_cache")
             cached_files = os.listdir(rec_dir) if os.path.exists(rec_dir) else []
-            drive_rec_names = []
-            try:
-                drive = _get_any_drive_service()
-                if drive:
-                    d_files = drive.files().list(q="name contains 'rec_' and 'appDataFolder' in parents and trashed=false", spaces="appDataFolder", fields="files(name)").execute().get("files", [])
-                    drive_rec_names = [df["name"] for df in d_files]
-            except Exception:
-                pass
             for l in logs:
                 cid = str(l.get("call_uuid") or l.get("id") or "")
-                l["has_recording"] = bool(cid and (any(cid in f for f in cached_files) or any(cid in n for n in drive_rec_names)))
+                l["has_recording"] = bool(cid and any(cid in f for f in cached_files))
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
