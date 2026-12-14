@@ -7001,25 +7001,17 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             payload = json.loads(body)
             phone_target = str(payload.get("phone") or "").strip()
             name_target = str(payload.get("name") or "").strip().lower()
-            
-            clients = []
-            if os.path.exists(os.path.join(get_active_data_dir(), "clients_vault.json")):
-                try:
-                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "r", encoding="utf-8") as f:
-                        clients = json.load(f)
-                except:
-                    pass
-            
+
+            clients = read_vault_direct_from_sheet("CRM_Clients")
+            if clients is None:
+                clients = []
+
             orig_len = len(clients)
             clients = [c for c in clients if not (str(c.get("phone", "")).strip() == phone_target and (not name_target or str(c.get("name", "")).strip().lower() == name_target))]
             deleted = len(clients) < orig_len
-            
+
             if deleted:
-                try:
-                    with open(os.path.join(get_active_data_dir(), "clients_vault.json"), "w", encoding="utf-8") as f:
-                        json.dump(clients, f, ensure_ascii=False, indent=2)
-                except:
-                    pass
+                write_vault_direct_to_sheet("CRM_Clients", clients)
 
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
