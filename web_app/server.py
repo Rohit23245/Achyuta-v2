@@ -4615,7 +4615,7 @@ def handle_vobiz_stream_ws(handler, query_params):
     clean_phone = re.sub(r'[^0-9]', '', str(phone))
     CHUNK_BYTES = 640  # 20ms of 16kHz L16 (640 bytes)
     cfg = get_calling_script_config()
-    flow_steps = cfg.get('flow_steps') or []
+    flow_steps = cfg.get('flow_steps') or steps_list or []
     flow_text = " | ".join([f"Flow {idx+1}: {s}" for idx, s in enumerate(flow_steps)]) if flow_steps else cfg.get('second_response_intent', '')
     booking_inst = ""
     if cfg.get("booking_mode"):
