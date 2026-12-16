@@ -4940,7 +4940,7 @@ def handle_vobiz_stream_ws(handler, query_params):
                                         next_step_idx = current_step_index + 1
                                         gk_text = str(flow_steps[next_step_idx]).strip() if next_step_idx < len(flow_steps) and str(flow_steps[next_step_idx]).strip() else ""
                                         active_vp_turn = "paid" if (VOICE_PROVIDER == "paid" or str(get_calling_script_config().get("voice_provider", "")).lower() == "paid") else "free"
-                                        if active_vp_turn == "paid" and gk_text:
+                                        if not cfg.get("booking_mode") and active_vp_turn == "paid" and gk_text:
                                             paid_pcm = get_pcm24_from_text(gk_text)
                                             if paid_pcm:
                                                 _vobiz_stream_and_track(paid_pcm)
