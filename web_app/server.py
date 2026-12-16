@@ -1679,6 +1679,21 @@ GEMINI_CRM_TOOLS = [
         "function_declarations": [
             # 1. CLIENTS & LEADS VAULT CRUD
             {
+                "name": "book_doctor_appointment",
+                "description": "Checks doctor availability and books an appointment in CRM_Bookings. Returns conflict + free slots if already booked.",
+                "parameters": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "doctor_name": {"type": "STRING", "description": "Name of the doctor"},
+                        "patient_name": {"type": "STRING", "description": "Caller / patient name"},
+                        "patient_phone": {"type": "STRING", "description": "Caller / patient phone"},
+                        "date": {"type": "STRING", "description": "Appointment date (YYYY-MM-DD)"},
+                        "time_slot": {"type": "STRING", "description": "Requested time slot (e.g. 10:00 AM)"}
+                    },
+                    "required": ["doctor_name", "time_slot"]
+                }
+            },
+            {
                 "name": "add_project",
                 "description": "Adds a new project to the CRM Projects Google Sheet (CRM_Projects) with client name, description, amount, status, deadline, and priority.",
                 "parameters": {
@@ -2406,6 +2421,40 @@ def resolve_gemini_tool_call(func_name, func_args):
             except Exception as e:
                 print(f"[VAULT WRITE ERROR] {path}: {e}")
                 return False
+
+    if func_name == "book_doctor_appointment":
+        doc_name = str(func_args.get("doctor_name") or "").strip()
+        b_date = str(func_args.get("date") or datetime.now().strftime("%Y-%m-%d")).strip()
+        b_slot = str(func_args.get("time_slot") or "").strip()
+        doctors = read_vault_direct_from_sheet("CRM_Doctors") or []
+        bookings = read_vault_direct_from_sheet("CRM_Bookings") or []
+        doc_obj = next((d for d in doctors if doc_name.lower() in str(d.get("name", "")).lower()), None)
+        canonical_doc = doc_obj.get("name") if doc_obj else doc_name
+        conflict = any(
+            str(b.get("doctor_name", "")).lower() == canonical_doc.lower()
+            and str(b.get("date", "")) == b_date
+            and str(b.get("time_slot", "")).lower() == b_slot.lower()
+            for b in bookings
+        )
+        if conflict:
+            all_slots = [s.strip() for s in str((doc_obj or {}).get("availability", "10:00 AM, 11:00 AM, 12:00 PM, 04:00 PM, 05:00 PM")).split(",") if s.strip()]
+            booked_slots = {str(b.get("time_slot", "")).lower() for b in bookings if str(b.get("doctor_name", "")).lower() == canonical_doc.lower() and str(b.get("date", "")) == b_date}
+            free_slots = [s for s in all_slots if s.lower() not in booked_slots]
+            return {"success": False, "error": f"{canonical_doc} is already booked at {b_slot} on {b_date}. Free slots: {', '.join(free_slots) if free_slots else 'None today'}."}
+        new_b = {
+            "id": f"BKG-{int(time.time()) % 100000}",
+            "doctor_name": canonical_doc,
+            "patient_name": str(func_args.get("patient_name") or "Caller").strip(),
+            "patient_phone": str(func_args.get("patient_phone") or "").strip(),
+            "date": b_date,
+            "time_slot": b_slot,
+            "status": "Confirmed",
+            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M")
+        }
+        bookings.insert(0, new_b)
+        if not write_vault_direct_to_sheet("CRM_Bookings", bookings):
+            return {"success": False, "error": "Failed to save booking to Google Sheet."}
+        return {"success": True, "action_executed": True, "action_type": "book_doctor_appointment", "booking": new_b, "message": f"Confirmed: {canonical_doc} booked for {new_b['patient_name']} on {b_date} at {b_slot}."}
 
     # -------------------------------------------------------------
     # 0. PROJECTS VAULT CRUD (Direct Google Sheet)
@@ -6261,6 +6310,13 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(json.dumps(doctors).encode("utf-8"))
             return
+        elif self.path == "/api/bookings":
+            bookings = read_vault_direct_from_sheet("CRM_Bookings") or []
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(bookings).encode("utf-8"))
+            return
         elif self.path == "/api/staff":
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -6678,6 +6734,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                     "specialty": str(payload.get("specialty") or "").strip(),
                     "phone": str(payload.get("phone") or "").strip(),
                     "clinic": str(payload.get("clinic") or "").strip(),
+                    "availability": str(payload.get("availability") or "10:00 AM, 11:00 AM, 12:00 PM, 04:00 PM, 05:00 PM").strip(),
                     "created_at": datetime.now().strftime("%Y-%m-%d")
                 }
                 doctors.insert(0, new_doc)
@@ -6695,6 +6752,60 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 self.send_header("Content-Type", "application/json")
                 self.end_headers()
                 self.wfile.write(json.dumps({"success": bool(ok), "doctors": doctors}).encode("utf-8"))
+                return
+            self.send_response(400)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"success": False, "error": "Invalid action"}).encode("utf-8"))
+            return
+
+        elif self.path == "/api/bookings":
+            content_length = int(self.headers.get('Content-Length', 0))
+            body = self.rfile.read(content_length).decode('utf-8') if content_length > 0 else "{}"
+            payload = json.loads(body)
+            action = payload.get("action", "add")
+            bookings = read_vault_direct_from_sheet("CRM_Bookings") or []
+            if action == "add":
+                doc_name = str(payload.get("doctor_name") or "").strip()
+                b_date = str(payload.get("date") or datetime.now().strftime("%Y-%m-%d")).strip()
+                b_slot = str(payload.get("time_slot") or "").strip()
+                conflict = any(
+                    str(b.get("doctor_name", "")).lower() == doc_name.lower()
+                    and str(b.get("date", "")) == b_date
+                    and str(b.get("time_slot", "")).lower() == b_slot.lower()
+                    for b in bookings
+                )
+                if conflict:
+                    self.send_response(409)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"success": False, "error": f"{doc_name} is already booked at {b_slot} on {b_date}."}).encode("utf-8"))
+                    return
+                new_b = {
+                    "id": f"BKG-{int(time.time()) % 100000}",
+                    "doctor_name": doc_name,
+                    "patient_name": str(payload.get("patient_name") or "Caller").strip(),
+                    "patient_phone": str(payload.get("patient_phone") or "").strip(),
+                    "date": b_date,
+                    "time_slot": b_slot,
+                    "status": "Confirmed",
+                    "created_at": datetime.now().strftime("%Y-%m-%d %H:%M")
+                }
+                bookings.insert(0, new_b)
+                ok = write_vault_direct_to_sheet("CRM_Bookings", bookings)
+                self.send_response(200 if ok else 500)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"success": bool(ok), "booking": new_b, "bookings": bookings}).encode("utf-8"))
+                return
+            elif action == "delete":
+                bid = str(payload.get("id") or "")
+                bookings = [b for b in bookings if str(b.get("id")) != bid]
+                ok = write_vault_direct_to_sheet("CRM_Bookings", bookings)
+                self.send_response(200 if ok else 500)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"success": bool(ok), "bookings": bookings}).encode("utf-8"))
                 return
             self.send_response(400)
             self.send_header("Content-Type", "application/json")
