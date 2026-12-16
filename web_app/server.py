@@ -4628,11 +4628,13 @@ def handle_vobiz_stream_ws(handler, query_params):
     flow_text = " | ".join([f"Flow {idx+1}: {s}" for idx, s in enumerate(flow_steps)]) if flow_steps else cfg.get('second_response_intent', '')
     booking_inst = ""
     if cfg.get("booking_mode"):
+        from datetime import datetime as _dt, timezone as _tz, timedelta as _td
+        now_ist = _dt.now(_tz(_td(hours=5, minutes=30))).strftime("%Y-%m-%d %I:%M %p (%A)")
         docs = read_vault_direct_from_sheet("CRM_Doctors") or []
         bkgs = read_vault_direct_from_sheet("CRM_Bookings") or []
         doc_str = "; ".join([f"{d.get('name')} ({d.get('specialty', 'General')}, Slots: {d.get('availability', '10:00 AM, 11:00 AM, 12:00 PM, 04:00 PM, 05:00 PM')})" for d in docs]) or "No doctors listed yet"
         bkg_str = "; ".join([f"{b.get('doctor_name')} on {b.get('date')} at {b.get('time_slot')}" for b in bkgs[:15]]) or "None"
-        booking_inst = f" BOOKING MODE ACTIVE: Ask the caller which doctor they want to book and what date/time they want. Doctors: [{doc_str}]. Already booked: [{bkg_str}]. Always check availability and call book_doctor_appointment to book; if booked, tell them it is unavailable and offer free slots."
+        booking_inst = f" BOOKING MODE ACTIVE: Current Date & Time (IST) is {now_ist}. NEVER book a past date or past time slot. Ask the caller which doctor they want to book and what future date/time they want. Doctors: [{doc_str}]. Already booked: [{bkg_str}]. Always check availability and call book_doctor_appointment to book; if booked or in the past, tell them it is unavailable and offer free future slots."
     vobiz_sys_inst = (
         f"You are {cfg.get('agent_name', 'Achyuta')}, a voice assistant on a live phone call. "
         f"You have ALREADY greeted the caller with: '{first_msg}'. Do NOT say Namaste, hello, or introduce yourself again. "
