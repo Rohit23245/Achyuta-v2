@@ -4382,7 +4382,8 @@ def get_pcm24_from_text(text):
                     return cached_bytes
 
         # 1. Paid Voice: Sarvam AI Bulbul v4 Flash (~₹1.50 - ₹2.00 / minute)
-        if VOICE_PROVIDER == "paid" and SARVAM_API_KEY:
+        active_vp = (get_calling_script_config().get("voice_provider") or VOICE_PROVIDER).lower()
+        if active_vp == "paid" and SARVAM_API_KEY:
             try:
                 sr = requests.post(
                     "https://api.sarvam.ai/text-to-speech",
