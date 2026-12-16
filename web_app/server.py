@@ -4883,7 +4883,7 @@ def handle_vobiz_stream_ws(handler, query_params):
 
                                         # Re-enter continuous listening state
                                         print(f"[Vobiz Stream] Turn {current_step_index} delivered. Listening for caller response...", flush=True)
-                                        if len(flow_steps) >= 1 and current_step_index >= (len(flow_steps) - 1):
+                                        if not cfg.get("booking_mode") and len(flow_steps) >= 1 and current_step_index >= (len(flow_steps) - 1):
                                             print(f"[Vobiz Stream] Last flow step ({len(flow_steps)}) completed. Waiting for audio playback before auto-ending call...", flush=True)
                                             wait_sec = max(0.0, bot_playback_until - time.time()) + 0.6
                                             if wait_sec > 0:
