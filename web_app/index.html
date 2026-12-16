@@ -15907,13 +15907,23 @@
         return;
       }
       box.innerHTML = _bookingsList.map(b => `
-        <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="font-semibold" style="color: var(--text);">${b.doctor_name || ''}</span>
-            <span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 font-medium">${b.status || 'Confirmed'}</span>
-            <div class="text-zinc-400">Patient: ${b.patient_name || 'Caller'} ${b.patient_phone ? '(' + b.patient_phone + ')' : ''} • ${b.date || ''} at ${b.time_slot || ''}</div>
+        <div class="p-3.5 my-2 rounded-xl border flex flex-wrap items-center justify-between gap-3 transition hover:border-teal-500/40" style="background-color: var(--input-bg); border-color: var(--border-color);">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-teal-500/10 text-teal-600 flex items-center justify-center font-bold text-xs flex-shrink-0">
+              ${(b.doctor_name || 'D').charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs" style="color: var(--text);">Dr. ${b.doctor_name || ''}</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 text-[10px] font-semibold">• ${b.status || 'Confirmed'}</span>
+              </div>
+              <div class="text-[11px] text-zinc-400 mt-1 flex flex-wrap items-center gap-2">
+                <span>👤 ${b.patient_name || 'Caller'}${b.patient_phone ? ' (' + b.patient_phone + ')' : ''}</span>
+                <span class="px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/5 font-mono text-[10px]">📅 ${b.date || ''} • ⏰ ${b.time_slot || ''}</span>
+              </div>
+            </div>
           </div>
-          <button type="button" onclick="deleteBooking('${b.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 font-medium cursor-pointer">Cancel</button>
+          <button type="button" onclick="deleteBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-xs font-semibold transition cursor-pointer">Cancel</button>
         </div>
       `).join('');
     }
