@@ -6509,6 +6509,8 @@
       setVal('script-company-name', callingScriptConfig.company_name);
       setVal('script-voice-gender', callingScriptConfig.voice_gender);
       setVal('script-voice-provider', callingScriptConfig.voice_provider || 'free');
+      const bkEl = document.getElementById('flow-booking-toggle');
+      if (bkEl) bkEl.checked = Boolean(callingScriptConfig.booking_mode || localStorage.getItem('achyuta_booking_mode') === '1');
       setVal('script-language', callingScriptConfig.language);
       setVal('script-greeting-text', callingScriptConfig.greeting);
       setVal('script-plans-pitch', callingScriptConfig.plans_pitch_speech);
