@@ -4369,7 +4369,7 @@ def get_pcm24_from_text(text):
         return None
     try:
         clean = " ".join(text.strip().split())
-        active_vp = (get_calling_script_config().get("voice_provider") or VOICE_PROVIDER).lower()
+        active_vp = "paid" if (VOICE_PROVIDER == "paid" or str(get_calling_script_config().get("voice_provider", "")).lower() == "paid") else "free"
         h = hashlib.md5(clean.encode("utf-8")).hexdigest()
         cache_dir = os.path.join(STATIC_DIR, "audio_cache")
         os.makedirs(cache_dir, exist_ok=True)
@@ -4383,7 +4383,6 @@ def get_pcm24_from_text(text):
                     return cached_bytes
 
         # 1. Paid Voice: Sarvam AI Bulbul v4 Flash (~₹1.50 - ₹2.00 / minute)
-        active_vp = (get_calling_script_config().get("voice_provider") or VOICE_PROVIDER).lower()
         if active_vp == "paid" and SARVAM_API_KEY:
             try:
                 sr = requests.post(
@@ -4935,7 +4934,7 @@ def handle_vobiz_stream_ws(handler, query_params):
 
                                         next_step_idx = current_step_index + 1
                                         gk_text = str(flow_steps[next_step_idx]).strip() if next_step_idx < len(flow_steps) and str(flow_steps[next_step_idx]).strip() else ""
-                                        active_vp_turn = (get_calling_script_config().get("voice_provider") or VOICE_PROVIDER).lower()
+                                        active_vp_turn = "paid" if (VOICE_PROVIDER == "paid" or str(get_calling_script_config().get("voice_provider", "")).lower() == "paid") else "free"
                                         if active_vp_turn == "paid" and gk_text:
                                             paid_pcm = get_pcm24_from_text(gk_text)
                                             if paid_pcm:
