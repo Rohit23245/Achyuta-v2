@@ -521,6 +521,11 @@ def save_calling_script_config(data):
         if active_dir != DATA_DIR:
             with open(os.path.join(DATA_DIR, "calling_script_config.json"), "w", encoding="utf-8") as f:
                 json.dump(current, f, indent=2, ensure_ascii=False)
+            import shutil
+            for fn in ["google_user_sheet.json", "google_token.json"]:
+                src_p = os.path.join(active_dir, fn)
+                if os.path.exists(src_p):
+                    shutil.copy2(src_p, os.path.join(DATA_DIR, fn))
         return True
     except Exception as e:
         print(f"Error saving calling script config: {e}")
