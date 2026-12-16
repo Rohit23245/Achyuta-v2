@@ -7004,7 +7004,8 @@
       const questionsEl = document.getElementById('campaign-questions');
       const faqsEl = document.getElementById('campaign-faqs');
 
-      const payload = { agent_instructions: instructions };
+      const vpEl = document.getElementById('script-voice-provider');
+      const payload = { agent_instructions: instructions, voice_provider: vpEl ? vpEl.value : 'free' };
       if (flowSteps.length > 0) {
         try { localStorage.setItem('achyuta_flow_steps', JSON.stringify(flowSteps)); } catch (e) {}
         payload.flow_steps = flowSteps;
