@@ -7069,6 +7069,10 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                     global VOICE_PROVIDER
                     VOICE_PROVIDER = str(data["voice_provider"]).strip().lower()
                 save_calling_script_config(data)
+                try:
+                    write_vault_direct_to_sheet("CRM_CallingConfig", [get_calling_script_config()])
+                except Exception:
+                    pass
                 if data.get("greeting"):
                     threading.Thread(target=get_pcm24_from_text, args=(data["greeting"],), daemon=True).start()
                 self.send_response(200)
