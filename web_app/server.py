@@ -4138,6 +4138,8 @@ class LiveGeminiBidiSession:
                     try:
                         if "resolve_gemini_tool_call" in globals():
                             res_obj = resolve_gemini_tool_call(fc_name, fc_args)
+                            if fc_name == "book_doctor_appointment" and isinstance(res_obj, dict) and res_obj.get("success"):
+                                self.booking_completed = True
                         else:
                             res_obj = {"error": "resolve_gemini_tool_call not found"}
                     except Exception as te:
@@ -4256,6 +4258,8 @@ class LiveGeminiBidiSession:
                     try:
                         if "resolve_gemini_tool_call" in globals():
                             res_obj = resolve_gemini_tool_call(fc_name, fc_args)
+                            if fc_name == "book_doctor_appointment" and isinstance(res_obj, dict) and res_obj.get("success"):
+                                self.booking_completed = True
                         else:
                             res_obj = {"error": "resolve_gemini_tool_call not found"}
                     except Exception as te:
