@@ -5450,7 +5450,7 @@
             <td class="py-3 px-3 font-semibold text-zinc-600 dark:text-zinc-300 text-xs font-mono">${dur}</td>
             <td class="py-3 px-3 font-bold font-mono text-xs text-teal-600 dark:text-teal-400">${costStr}</td>
             <td class="py-3 px-3">
-              ${(l.has_recording || parseInt(l.duration || 0, 10) > 0) && (l.call_uuid || l.id) ? `<audio controls preload="none" class="h-7 w-36" src="/api/voice_agent/recording/${encodeURIComponent(l.call_uuid || l.id)}.wav"></audio>` : '<span class="text-[11px] text-zinc-400">Recording not found</span>'}
+              ${(l.has_recording || parseInt(l.duration || 0, 10) > 0) && (l.call_uuid || l.id || l.uuid || l.request_uuid) ? `<audio controls preload="none" class="h-7 w-36" src="/api/voice_agent/recording/${encodeURIComponent(l.call_uuid || l.id || l.uuid || l.request_uuid)}.wav"></audio>` : '<span class="text-[11px] text-zinc-400">Recording not found</span>'}
             </td>
             <td class="py-3 px-3 text-right text-zinc-400 text-xs font-mono">
               <div class="flex items-center justify-end gap-2">
