@@ -4546,7 +4546,12 @@ def handle_web_live_voice_ws(handler, query_params):
         print(f"[Web Live Audio] Stream loop error: {e}", flush=True)
     finally:
         try:
-            bidi_session.close()
+            vobiz_audio_out_q.put(None)
+        except Exception:
+            pass
+        try:
+            if vobiz_bidi_session:
+                vobiz_bidi_session.close()
         except Exception:
             pass
         print("[Web Live Audio] Cleaned up live session.", flush=True)
@@ -5032,7 +5037,12 @@ def handle_vobiz_stream_ws(handler, query_params):
         if call_id:
             update_live_call_state(call_id, "ended", {"hangup_cause": "Call Completed"})
         try:
-            bidi_session.close()
+            vobiz_audio_out_q.put(None)
+        except Exception:
+            pass
+        try:
+            if vobiz_bidi_session:
+                vobiz_bidi_session.close()
         except Exception:
             pass
         print(f"[Vobiz Stream] Stream ended for {cust_name}.", flush=True)
