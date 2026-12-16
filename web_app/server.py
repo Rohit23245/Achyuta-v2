@@ -7055,6 +7055,9 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             body = self.rfile.read(content_length).decode('utf-8')
             try:
                 data = json.loads(body)
+                if data.get("voice_provider"):
+                    global VOICE_PROVIDER
+                    VOICE_PROVIDER = str(data["voice_provider"]).strip().lower()
                 save_calling_script_config(data)
                 if data.get("greeting"):
                     threading.Thread(target=get_pcm24_from_text, args=(data["greeting"],), daemon=True).start()
