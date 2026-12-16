@@ -4558,11 +4558,18 @@ def handle_vobiz_stream_ws(handler, query_params):
     cfg = get_calling_script_config()
     flow_steps = cfg.get('flow_steps') or []
     flow_text = " | ".join([f"Flow {idx+1}: {s}" for idx, s in enumerate(flow_steps)]) if flow_steps else cfg.get('second_response_intent', '')
+    booking_inst = ""
+    if cfg.get("booking_mode"):
+        docs = read_vault_direct_from_sheet("CRM_Doctors") or []
+        bkgs = read_vault_direct_from_sheet("CRM_Bookings") or []
+        doc_str = "; ".join([f"{d.get('name')} ({d.get('specialty', 'General')}, Slots: {d.get('availability', '10:00 AM, 11:00 AM, 12:00 PM, 04:00 PM, 05:00 PM')})" for d in docs]) or "No doctors listed yet"
+        bkg_str = "; ".join([f"{b.get('doctor_name')} on {b.get('date')} at {b.get('time_slot')}" for b in bkgs[:15]]) or "None"
+        booking_inst = f" BOOKING MODE ACTIVE: Ask the caller which doctor they want to book and what date/time they want. Doctors: [{doc_str}]. Already booked: [{bkg_str}]. Always check availability and call book_doctor_appointment to book; if booked, tell them it is unavailable and offer free slots."
     vobiz_sys_inst = (
         f"You are {cfg.get('agent_name', 'Achyuta')}, a voice assistant on a live phone call. "
         f"You have ALREADY greeted the caller with: '{first_msg}'. Do NOT say Namaste, hello, or introduce yourself again. "
         f"STRICT RULE: You MUST follow these Conversation Flow steps in exact order and choose the best matching answer option from each step based on what the caller says. Do NOT invent your own script or deviate: {flow_text}. "
-        f"Additional Instructions: {cfg.get('agent_instructions', '')}. "
+        f"Additional Instructions: {cfg.get('agent_instructions', '')}.{booking_inst} "
         "Respond concisely in clear conversational Hindi or Hinglish."
     )
     vobiz_bidi_session = None
