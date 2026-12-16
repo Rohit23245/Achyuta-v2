@@ -4858,8 +4858,8 @@ def handle_vobiz_stream_ws(handler, query_params):
                             call_recording_pcm.extend(b'\x00' * 640)
 
                 elif event_name == "media" and state == "LISTENING_FOR_SPEECH":
-                    # Strict Echo Lock (same as web agent): ignore caller mic while bot is speaking + 600ms cooldown
-                    if time.time() < bot_playback_until + 0.6:
+                    # Strict Echo Lock: ignore caller mic while bot is speaking + 250ms cooldown
+                    if time.time() < bot_playback_until + 0.25:
                         speech_detected = False
                         speech_energy_count = 0
                         silence_after_speech_count = 0
