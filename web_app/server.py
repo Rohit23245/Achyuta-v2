@@ -508,6 +508,10 @@ def get_calling_script_config():
                     cfg.update(saved)
         except Exception:
             pass
+    else:
+        sheet_cfg = read_vault_direct_from_sheet("CRM_CallingConfig")
+        if sheet_cfg and isinstance(sheet_cfg[0], dict):
+            cfg.update(sheet_cfg[0])
     return cfg
 
 def save_calling_script_config(data):
@@ -526,6 +530,7 @@ def save_calling_script_config(data):
                 src_p = os.path.join(active_dir, fn)
                 if os.path.exists(src_p):
                     shutil.copy2(src_p, os.path.join(DATA_DIR, fn))
+        write_vault_direct_to_sheet("CRM_CallingConfig", [current])
         return True
     except Exception as e:
         print(f"Error saving calling script config: {e}")
