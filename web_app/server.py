@@ -4964,6 +4964,13 @@ def handle_vobiz_stream_ws(handler, query_params):
                 backup_recording_to_drive(rec_path, f"{call_id}.wav")
             except Exception as rec_err:
                 print(f"[Vobiz Stream] Recording save error: {rec_err}", flush=True)
+        try:
+            call_recording_pcm.clear()
+            accumulated_caller_pcm.clear()
+            import gc
+            gc.collect()
+        except Exception:
+            pass
         if call_id:
             update_live_call_state(call_id, "ended", {"hangup_cause": "Call Completed"})
         try:
@@ -8887,13 +8894,7 @@ def start_server():
     if start_periodic_sheets_sync:
         DATA_DIR = os.path.dirname(os.path.abspath(__file__))
         vault_path = os.path.join(get_active_data_dir(), "clients_vault.json")
-        try:
-            if pull_all_vaults_from_sheet:
-                threading.Thread(target=pull_all_vaults_from_sheet, args=(DATA_DIR,), daemon=True).start()
-            start_periodic_sheets_sync(vault_path, interval_sec=180)
-            print("[Sheets Sync] Auto-sync background thread started successfully.", flush=True)
-        except Exception as e:
-            print(f"[Sheets Sync] Warning starting sync thread: {e}", flush=True)
+        # Legacy periodic sheets sync disabled to save RAM on Render Free Tier (direct requests API used instead)
 
     server = ThreadingHTTPServer(('0.0.0.0', port), AchyutaWebHandler)
     print(f"Achyuta Web App running at http://0.0.0.0:{port}")
