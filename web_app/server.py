@@ -4935,7 +4935,16 @@ def handle_vobiz_stream_ws(handler, query_params):
 
                                         next_step_idx = current_step_index + 1
                                         gk_text = str(flow_steps[next_step_idx]).strip() if next_step_idx < len(flow_steps) and str(flow_steps[next_step_idx]).strip() else ""
-                                        turn_ok = vobiz_bidi_session.end_activity_and_receive(_vobiz_stream_and_track, speech_bytes=streamed_len, gatekeeper_text=gk_text)
+                                        active_vp_turn = (get_calling_script_config().get("voice_provider") or VOICE_PROVIDER).lower()
+                                        if active_vp_turn == "paid" and gk_text:
+                                            paid_pcm = get_pcm24_from_text(gk_text)
+                                            if paid_pcm:
+                                                _vobiz_stream_and_track(paid_pcm)
+                                                turn_ok = True
+                                            else:
+                                                turn_ok = vobiz_bidi_session.end_activity_and_receive(_vobiz_stream_and_track, speech_bytes=streamed_len, gatekeeper_text=gk_text)
+                                        else:
+                                            turn_ok = vobiz_bidi_session.end_activity_and_receive(_vobiz_stream_and_track, speech_bytes=streamed_len, gatekeeper_text=gk_text)
                                         vobiz_in_activity = False
                                         if not turn_ok:
                                             try:
