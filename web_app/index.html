@@ -6500,6 +6500,7 @@
       setVal('script-agent-name', callingScriptConfig.agent_name);
       setVal('script-company-name', callingScriptConfig.company_name);
       setVal('script-voice-gender', callingScriptConfig.voice_gender);
+      setVal('script-voice-provider', callingScriptConfig.voice_provider || 'free');
       setVal('script-language', callingScriptConfig.language);
       setVal('script-greeting-text', callingScriptConfig.greeting);
       setVal('script-plans-pitch', callingScriptConfig.plans_pitch_speech);
@@ -6656,6 +6657,7 @@
       callingScriptConfig.company_name = document.getElementById('script-company-name')?.value || 'Achyuta';
       callingScriptConfig.voice_gender = (document.getElementById('script-voice-gender')?.value || 'WOMAN:hi-IN').split(':')[0] || 'WOMAN';
       callingScriptConfig.language = (document.getElementById('script-voice-gender')?.value || 'WOMAN:hi-IN').split(':')[1] || 'hi-IN';
+      callingScriptConfig.voice_provider = document.getElementById('script-voice-provider')?.value || callingScriptConfig.voice_provider || 'free';
       callingScriptConfig.greeting = document.getElementById('script-greeting-text')?.value || '';
       callingScriptConfig.plans_pitch_speech = document.getElementById('script-plans-pitch')?.value || '';
       callingScriptConfig.objection_speech = document.getElementById('script-objection-text')?.value || '';
@@ -15839,7 +15841,7 @@
       document.getElementById('doc-specialty').value = d.specialty || '';
       document.getElementById('doc-phone').value = d.phone || '';
       document.getElementById('doc-clinic').value = d.clinic || '';
-      document.getElementById('doc-availability').value = d.availability || '';
+      document.getElementById('doc-availability').value = d.availability || '10:00 AM, 11:00 AM, 12:00 PM, 04:00 PM, 05:00 PM';
       const btn = document.getElementById('btn-save-doctor');
       if (btn) btn.textContent = 'Update Doctor';
       document.getElementById('doc-name')?.focus();
