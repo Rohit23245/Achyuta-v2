@@ -2345,12 +2345,12 @@
                     <p class="text-[11px] text-zinc-400">Har step add karein: Flow 1 (1st time), Flow 2 (2nd time), aur aage ke steps</p>
                   </div>
                   <div class="flex items-center gap-2">
-                    <button type="button" onclick="addFlowStepInput('')" class="h-8 px-3 text-xs font-bold rounded-xl border border-teal-500/40 text-teal-500 hover:bg-teal-500/10 transition cursor-pointer flex items-center gap-1">
-                      <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer select-none" style="border-color: var(--border); color: var(--text);">
+                    <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer select-none" style="border-color: var(--border); color: var(--text);">
                       <input id="flow-booking-toggle" type="checkbox" onchange="localStorage.setItem('achyuta_booking_mode', this.checked ? '1' : '0'); fetch('/api/voice_agent/script_config', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({booking_mode: this.checked})});" class="accent-teal-600 w-3.5 h-3.5 cursor-pointer">
                       <span>Booking Mode</span>
                     </label>
-                    <span>+ Add Flow</span>
+                    <button type="button" onclick="addFlowStepInput('')" class="h-8 px-3 text-xs font-bold rounded-xl border border-teal-500/40 text-teal-500 hover:bg-teal-500/10 transition cursor-pointer flex items-center gap-1">
+                      <span>+ Add Flow</span>
                     </button>
                     <button type="button" onclick="saveAgentSettingsModal()" class="h-8 px-4 text-xs font-bold rounded-xl bg-teal-600 hover:bg-teal-500 text-white transition shadow-sm cursor-pointer flex items-center gap-1.5">
                       <span>Save Flow</span>
