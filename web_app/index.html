@@ -2237,6 +2237,7 @@
                   </div>
                   <button type="button" onclick="loadDoctors()" class="px-3 py-1.5 rounded-xl border text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer" style="border-color: var(--border); color: var(--text);">Refresh</button>
                 </div>
+                <input id="doc-edit-id" type="hidden">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
                   <input id="doc-name" type="text" placeholder="Doctor Name *" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
                   <input id="doc-specialty" type="text" placeholder="Specialty (e.g. Ortho)" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
@@ -15820,6 +15821,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
               </button>
               <button type="button" onclick="const inp = document.getElementById('simple-call-phone') || document.querySelector('#view-calling input[type=tel], #view-calling input[placeholder*=Phone]'); if(inp){ inp.value='${(d.phone||'').replace(/'/g, '')}'; inp.focus(); showScreenToast('Phone loaded!'); }" class="px-3 py-1 rounded-lg bg-teal-500/10 text-teal-600 font-semibold cursor-pointer">Call</button>
+              <button type="button" onclick='editDoctor(${JSON.stringify(d).replace(/'/g, "&#39;")})' class="px-3 py-1 rounded-lg bg-amber-500/10 text-amber-600 font-semibold cursor-pointer">Edit</button>
               <button type="button" onclick="deleteDoctor('${d.id}')" class="px-3 py-1 rounded-lg bg-rose-500/10 text-rose-500 font-semibold cursor-pointer">Delete</button>
             </div>
           </div>
@@ -15831,7 +15833,19 @@
         </div>`;
       }).join('');
     }
+    function editDoctor(d) {
+      document.getElementById('doc-edit-id').value = d.id || '';
+      document.getElementById('doc-name').value = d.name || '';
+      document.getElementById('doc-specialty').value = d.specialty || '';
+      document.getElementById('doc-phone').value = d.phone || '';
+      document.getElementById('doc-clinic').value = d.clinic || '';
+      document.getElementById('doc-availability').value = d.availability || '';
+      const btn = document.getElementById('btn-save-doctor');
+      if (btn) btn.textContent = 'Update Doctor';
+      document.getElementById('doc-name')?.focus();
+    }
     async function saveDoctorForm() {
+      const editId = document.getElementById('doc-edit-id')?.value.trim();
       const name = document.getElementById('doc-name')?.value.trim();
       const specialty = document.getElementById('doc-specialty')?.value.trim();
       const phone = document.getElementById('doc-phone')?.value.trim();
@@ -15841,13 +15855,13 @@
       const btn = document.getElementById('btn-save-doctor');
       if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
       try {
-        const res = await fetch('/api/doctors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', name, specialty, phone, clinic, availability }) });
+        const res = await fetch('/api/doctors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: editId ? 'update' : 'add', id: editId || undefined, name, specialty, phone, clinic, availability }) });
         const data = await res.json();
         if (data.success) {
           _doctorsList = data.doctors || [];
           renderDoctors();
-          ['doc-name', 'doc-specialty', 'doc-phone', 'doc-clinic', 'doc-availability'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-          showScreenToast('Doctor saved to Google Sheet!');
+          ['doc-edit-id', 'doc-name', 'doc-specialty', 'doc-phone', 'doc-clinic', 'doc-availability'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+          showScreenToast(editId ? 'Doctor updated!' : 'Doctor saved to Google Sheet!');
         } else {
           showScreenToast(data.error || 'Failed to save doctor');
         }

@@ -4338,7 +4338,27 @@ class LiveGeminiBidiSession:
         except Exception:
             pass
 
+# Voice Provider Mode:
+# "free" -> Google Gemini TTS (Free)
+# "paid" -> Sarvam AI Bulbul v4 Flash (~₹1.50 - ₹2.00 / minute)
+VOICE_PROVIDER = os.environ.get("VOICE_PROVIDER", "free").lower()
+SARVAM_API_KEY = os.environ.get("SARVAM_API_KEY", "sk_1wz4vph4_mOu5MjmmIeUKjDMsCPYGAudV")
+SARVAM_SPEAKER = os.environ.get("SARVAM_SPEAKER", "kavya_hi_conversational")
+SARVAM_COST_PER_MIN_INR = 2.0  # ~₹1.50 - ₹2.00 per minute
+
 CLONE_TTS_URL = os.environ.get("CLONE_TTS_URL", "https://fineness-confusing-jokester.ngrok-free.dev").rstrip("/")
+
+def _keep_clone_tts_alive():
+    while True:
+        time.sleep(300)
+        if CLONE_TTS_URL:
+            try:
+                requests.get(CLONE_TTS_URL, headers={"ngrok-skip-browser-warning": "true"}, timeout=5)
+            except Exception:
+                pass
+
+if CLONE_TTS_URL:
+    threading.Thread(target=_keep_clone_tts_alive, daemon=True).start()
 
 def get_pcm24_from_text(text):
     """
@@ -4361,7 +4381,35 @@ def get_pcm24_from_text(text):
                 if len(cached_bytes) > 0:
                     return cached_bytes
 
-        # 1. Try Colab XTTS-v2 Voice Cloning Server first (if configured & online)
+        # 1. Paid Voice: Sarvam AI Bulbul v4 Flash (~₹1.50 - ₹2.00 / minute)
+        if VOICE_PROVIDER == "paid" and SARVAM_API_KEY:
+            try:
+                sr = requests.post(
+                    "https://api.sarvam.ai/text-to-speech",
+                    json={
+                        "inputs": [clean],
+                        "target_language_code": "hi-IN",
+                        "speaker": SARVAM_SPEAKER,
+                        "model": "bulbul:v4-flash",
+                        "speech_sample_rate": 24000
+                    },
+                    headers={"api-subscription-key": SARVAM_API_KEY},
+                    timeout=10
+                )
+                if sr.status_code == 200:
+                    audios = sr.json().get("audios") or []
+                    if audios:
+                        wav_bytes = base64.b64decode(audios[0])
+                        with wave.open(io.BytesIO(wav_bytes), "rb") as wf:
+                            pcm = wf.readframes(wf.getnframes())
+                            if pcm:
+                                with open(raw_path, "wb") as f:
+                                    f.write(pcm)
+                                return pcm
+            except Exception as se:
+                print(f"[Sarvam TTS] Fallback ({se})", flush=True)
+
+        # 2. Try Colab XTTS-v2 Voice Cloning Server (if configured & online)
         if CLONE_TTS_URL:
             try:
                 resp = requests.post(
@@ -6767,6 +6815,22 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 self.send_header("Content-Type", "application/json")
                 self.end_headers()
                 self.wfile.write(json.dumps({"success": bool(ok), "doctor": new_doc, "doctors": doctors}).encode("utf-8"))
+                return
+            elif action == "update":
+                did = str(payload.get("id") or "")
+                updated = None
+                for d in doctors:
+                    if str(d.get("id")) == did:
+                        for k in ["name", "specialty", "phone", "clinic", "availability"]:
+                            if k in payload and payload[k] is not None:
+                                d[k] = str(payload[k]).strip()
+                        updated = d
+                        break
+                ok = write_vault_direct_to_sheet("CRM_Doctors", doctors) if updated else False
+                self.send_response(200 if ok else 404)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"success": bool(ok), "doctor": updated, "doctors": doctors}).encode("utf-8"))
                 return
             elif action == "delete":
                 did = str(payload.get("id") or "")
