@@ -110,13 +110,19 @@ def read_vault_direct_from_sheet(tab_name, user_dir=None):
         if not sid or not os.path.exists(tok_p):
             return None
         creds = Credentials.from_authorized_user_file(tok_p, GOOGLE_SCOPES)
-        import httplib2, google_auth_httplib2
-        from googleapiclient.discovery import build
-        authed_http = google_auth_httplib2.AuthorizedHttp(creds, http=httplib2.Http(timeout=5))
-        sheets = build("sheets", "v4", http=authed_http, cache_discovery=False)
-        res = sheets.spreadsheets().values().get(spreadsheetId=sid, range=f"{tab_name}!A:B").execute()
-        vals = res.get("values", [])
-        return [json.loads(r[1]) for r in vals[1:] if len(r) >= 2 and r[1]]
+        if not creds.valid and creds.expired and creds.refresh_token:
+            from google.auth.transport.requests import Request
+            creds.refresh(Request())
+        import requests as _req
+        r = _req.get(
+            f"https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{urllib.parse.quote(tab_name)}!A:B",
+            headers={"Authorization": f"Bearer {creds.token}"},
+            timeout=5
+        )
+        if r.status_code != 200:
+            return None
+        vals = r.json().get("values", [])
+        return [json.loads(row[1]) for row in vals[1:] if len(row) >= 2 and row[1]]
     except Exception:
         return None
 
@@ -136,17 +142,18 @@ def write_vault_direct_to_sheet(tab_name, items, user_dir=None):
             if not sid or not os.path.exists(tok_p):
                 return
             creds = Credentials.from_authorized_user_file(tok_p, GOOGLE_SCOPES)
-            import httplib2, google_auth_httplib2
-            from googleapiclient.discovery import build
-            authed_http = google_auth_httplib2.AuthorizedHttp(creds, http=httplib2.Http(timeout=8))
-            sheets = build("sheets", "v4", http=authed_http, cache_discovery=False)
-            meta = sheets.spreadsheets().get(spreadsheetId=sid).execute()
-            titles = [s["properties"]["title"] for s in meta.get("sheets", [])]
+            if not creds.valid and creds.expired and creds.refresh_token:
+                from google.auth.transport.requests import Request
+                creds.refresh(Request())
+            import requests as _req
+            hdrs = {"Authorization": f"Bearer {creds.token}", "Content-Type": "application/json"}
+            meta_r = _req.get(f"https://sheets.googleapis.com/v4/spreadsheets/{sid}?fields=sheets.properties.title", headers=hdrs, timeout=8)
+            titles = [s["properties"]["title"] for s in meta_r.json().get("sheets", [])] if meta_r.status_code == 200 else []
             if tab_name not in titles:
-                sheets.spreadsheets().batchUpdate(spreadsheetId=sid, body={"requests": [{"addSheet": {"properties": {"title": tab_name}}}]}).execute()
+                _req.post(f"https://sheets.googleapis.com/v4/spreadsheets/{sid}:batchUpdate", headers=hdrs, json={"requests": [{"addSheet": {"properties": {"title": tab_name}}}]}, timeout=8)
             rows = [["id", "json_data"]] + [[str(it.get("id") or i) if isinstance(it, dict) else str(i), json.dumps(it, ensure_ascii=False)] for i, it in enumerate(items_copy)]
-            sheets.spreadsheets().values().update(spreadsheetId=sid, range=f"{tab_name}!A1", valueInputOption="RAW", body={"values": rows}).execute()
-            sheets.spreadsheets().values().clear(spreadsheetId=sid, range=f"{tab_name}!A{len(rows) + 1}:B").execute()
+            _req.put(f"https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{urllib.parse.quote(tab_name)}!A1?valueInputOption=RAW", headers=hdrs, json={"values": rows}, timeout=8)
+            _req.post(f"https://sheets.googleapis.com/v4/spreadsheets/{sid}/values/{urllib.parse.quote(tab_name)}!A{len(rows) + 1}:B:clear", headers=hdrs, json={}, timeout=8)
         except Exception as e:
             print(f"[Direct Sheet Write] Error {tab_name}: {e}", flush=True)
 
