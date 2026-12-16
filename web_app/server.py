@@ -4804,7 +4804,7 @@ def handle_vobiz_stream_ws(handler, query_params):
                     state = "DELIVERING_RESPONSE"
                     greeting_pcm = get_pcm24_from_text(first_msg)
                     if len(flow_steps) > 1:
-                        def _prewarm_flows(steps_to_warm=flow_steps[1:]):
+                        def _prewarm_flows(steps_to_warm=flow_steps[1:3]):
                             for st in steps_to_warm:
                                 st_txt = str(st).strip()
                                 if st_txt:
