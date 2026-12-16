@@ -4369,10 +4369,11 @@ def get_pcm24_from_text(text):
         return None
     try:
         clean = " ".join(text.strip().split())
+        active_vp = (get_calling_script_config().get("voice_provider") or VOICE_PROVIDER).lower()
         h = hashlib.md5(clean.encode("utf-8")).hexdigest()
         cache_dir = os.path.join(STATIC_DIR, "audio_cache")
         os.makedirs(cache_dir, exist_ok=True)
-        raw_path = os.path.join(cache_dir, f"pcm24_{h}.raw")
+        raw_path = os.path.join(cache_dir, f"pcm24_{active_vp}_{h}.raw")
 
         # Instant zero-latency disk cache hit (<5ms)
         if os.path.exists(raw_path):
