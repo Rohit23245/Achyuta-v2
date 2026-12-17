@@ -2329,14 +2329,6 @@
 
                 <div class="space-y-4 pt-1">
                   <div>
-                    <label class="block text-xs font-bold mb-1.5" style="color: var(--text);">Voice Provider (Free vs Paid):</label>
-                    <select id="script-voice-provider" onchange="fetch('/api/voice_agent/script_config', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({voice_provider: this.value})});" class="w-full p-2.5 rounded-xl border text-xs font-semibold focus:outline-none focus:border-teal-500" style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--text);">
-                      <option value="free">Free Voice — Google Gemini TTS (₹0 / min)</option>
-                      <option value="paid">Paid Voice — Sarvam AI Hindi (~₹1.50 - ₹2.00 / min)</option>
-                    </select>
-                    <p class="text-[11px] text-zinc-400 mt-1">Free me Google Gemini voice aur Paid me Sarvam AI realistic Hindi voice use hogi.</p>
-                  </div>
-                  <div>
                     <label class="block text-xs font-bold mb-1.5" style="color: var(--text);">Agent Instructions (Prompt & Tone Mandate):</label>
                     <textarea id="simple-call-instructions" rows="6" placeholder="e.g. Idhar udhar ki baat bilkul na kare, customer ki baat ko dhyan se sunkar short and direct response de, hamesha respectful professional tone me baat kare..." class="w-full p-3.5 rounded-xl border text-xs leading-relaxed focus:outline-none focus:border-teal-500 custom-scroll font-medium" style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--text);">Idhar udhar ki baat bilkul na kare, customer ki baat ko dhyan se sunkar short and direct response de, hamesha respectful professional tone me baat kare.</textarea>
                     <p class="text-[11px] text-zinc-400 mt-1.5">Ye instructions AI agent ke live voice conversation ke dauraan real-time enforce hoti hain.</p>
