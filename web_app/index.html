@@ -4258,8 +4258,9 @@
           if (em) em.textContent = d.email;
           applyUserSession();
         } else if (d && !d.connected) {
-          try {
-            localStorage.removeItem('achyuta_is_logged_in');
+          if (localStorage.getItem('achyuta_is_logged_in') === 'true') {
+            applyUserSession();
+          }
             sessionStorage.removeItem('achyuta_is_logged_in');
           } catch (e) {}
           openLoginModal();
