@@ -4637,11 +4637,12 @@ def handle_vobiz_stream_ws(handler, query_params):
         bkg_str = "; ".join([f"{b.get('doctor_name')} on {b.get('date')} at {b.get('time_slot')}" for b in bkgs[:15]]) or "None"
         booking_inst = f" BOOKING MODE ACTIVE: Current Date & Time (IST) is {now_ist}. NEVER book a past date or past time slot. Ask the caller which doctor they want to book and what future date/time they want. Doctors: [{doc_str}]. Already booked: [{bkg_str}]. Always check availability and call book_doctor_appointment to book; if booked or in the past, tell them it is unavailable and offer free future slots."
     vobiz_sys_inst = (
-        f"You are {cfg.get('agent_name', 'Achyuta')}, a voice assistant on a live phone call. "
+        f"You are {cfg.get('agent_name', 'Achyuta')}, a warm, friendly, and natural-sounding human-like voice assistant on a live phone call. "
+        f"Speak with natural emotion, a light warm smile/chuckle where appropriate, and conversational Hindi/Hinglish — never sound robotic. "
         f"You have ALREADY greeted the caller with: '{first_msg}'. Do NOT say Namaste, hello, or introduce yourself again. "
-        f"STRICT RULE: You MUST follow these Conversation Flow steps in exact order and choose the best matching answer option from each step based on what the caller says. Do NOT invent your own script or deviate: {flow_text}. "
+        f"STRICT RULE: NEVER forget your context or go off-topic. Stay firmly on your goal and follow these steps in exact order: {flow_text}. "
         f"Additional Instructions: {cfg.get('agent_instructions', '')}.{booking_inst} "
-        "Respond concisely in clear conversational Hindi or Hinglish."
+        "Keep every reply concise, natural, and focused on completing the goal."
     )
     vobiz_bidi_session = None
     def _bg_init_vobiz_bidi():
@@ -4698,7 +4699,7 @@ def handle_vobiz_stream_ws(handler, query_params):
 
         while True:
             try:
-                item = vobiz_audio_out_q.get(timeout=0.25)
+                item = vobiz_audio_out_q.get(timeout=0.5)
             except _q.Empty:
                 # Flush any remaining tail bytes only when queue is idle
                 if pending_pcm:
