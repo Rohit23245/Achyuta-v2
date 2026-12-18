@@ -4246,6 +4246,9 @@
     };
 
     function initUserSession() {
+      if (window.location.search.includes('tab=calling')) {
+        try { setTimeout(() => switchTab('calling'), 50); } catch (e) {}
+      }
       if (window.location.search.includes('tab=agent') || window.location.search.includes('tab=meetings')) {
         try { localStorage.setItem('achyuta_is_logged_in', 'true'); } catch (e) {}
       }
