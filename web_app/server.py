@@ -554,14 +554,14 @@ def get_or_create_voice_audio_file(text_content):
 
         # Instant disk cache check (<2ms)
         if os.path.exists(file_path) and os.path.getsize(file_path) > 1000:
-            return f"https://achyuta-v2.onrender.com/static/audio_cache/{filename}"
+            return f"https://achyuta.smartbharattech.com/static/audio_cache/{filename}"
 
         b64_audio, err = generate_gemini_voice_audio(clean)
         if b64_audio and not err:
             wav_bytes = base64.b64decode(b64_audio)
             with open(file_path, "wb") as f:
                 f.write(wav_bytes)
-            return f"https://achyuta-v2.onrender.com/static/audio_cache/{filename}"
+            return f"https://achyuta.smartbharattech.com/static/audio_cache/{filename}"
     except Exception as e:
         print(f"Error caching voice audio: {e}")
     return None
@@ -633,11 +633,11 @@ def generate_vobiz_call_xml(customer_name="Rohit", phone="", custom_message="", 
     enc_intent = urllib.parse.quote(intent_text)
     enc_inst = urllib.parse.quote(inst_text)
     
-    ws_stream_url = f"wss://achyuta-v2.onrender.com/ws?customer_name={enc_cust}&amp;phone={enc_phone}&amp;custom_message={enc_msg}&amp;response_intent={enc_intent}&amp;agent_instructions={enc_inst}"
+    ws_stream_url = f"wss://achyuta.smartbharattech.com/ws?customer_name={enc_cust}&amp;phone={enc_phone}&amp;custom_message={enc_msg}&amp;response_intent={enc_intent}&amp;agent_instructions={enc_inst}"
     
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Response>
-    <Stream bidirectional="true" keepCallAlive="true" contentType="audio/x-l16;rate=16000" statusCallbackUrl="https://achyuta-v2.onrender.com/stream-status" statusCallbackMethod="POST">{ws_stream_url}</Stream>
+    <Stream bidirectional="true" keepCallAlive="true" contentType="audio/x-l16;rate=16000" statusCallbackUrl="https://achyuta.smartbharattech.com/stream-status" statusCallbackMethod="POST">{ws_stream_url}</Stream>
 </Response>"""
     return xml
 
@@ -927,7 +927,7 @@ def trigger_ai_outbound_call(phone, customer_name="Customer", custom_message="",
     encoded_intent = urllib.parse.quote(str(response_intent or "").strip())
     encoded_inst = urllib.parse.quote(str(agent_instructions or "").strip())
     
-    answer_url = f"https://achyuta-v2.onrender.com/voice-webhook?customer_name={encoded_name}&phone={clean}"
+    answer_url = f"https://achyuta.smartbharattech.com/voice-webhook?customer_name={encoded_name}&phone={clean}"
     if encoded_msg:
         answer_url += f"&custom_message={encoded_msg}"
     if encoded_intent:
@@ -935,8 +935,8 @@ def trigger_ai_outbound_call(phone, customer_name="Customer", custom_message="",
     if encoded_inst:
         answer_url += f"&agent_instructions={encoded_inst}"
 
-    hangup_url = "https://achyuta-v2.onrender.com/api/voice_agent/hangup_callback"
-    ring_url = "https://achyuta-v2.onrender.com/api/voice_agent/ring_callback"
+    hangup_url = "https://achyuta.smartbharattech.com/api/voice_agent/hangup_callback"
+    ring_url = "https://achyuta.smartbharattech.com/api/voice_agent/ring_callback"
 
     payload = {
         "from": did_number,
