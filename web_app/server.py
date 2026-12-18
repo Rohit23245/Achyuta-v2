@@ -428,8 +428,8 @@ PORT = 5000
 # ---------------------------------------------------------
 # VOBIZ AI CALLING AGENT INTEGRATION (EXACT 1:1 REPLICATION)
 # ---------------------------------------------------------
-VOBIZ_AUTH_ID = 'MA_2FPQH1U6'
-VOBIZ_AUTH_TOKEN = 'T6KuKeGqevSHeilFQcHFJbfBYF8t6865WaP2sTRn7j26m7I0ZKaZHpRWtprupg0N'
+VOBIZ_AUTH_ID = 'MA_87ELCIR3'
+VOBIZ_AUTH_TOKEN = 'qLQkmdsZVVXOe5HxP69rcT1b3u9NVrJvnqbEjo1kqL6mZlNsYKcm53S9iiVluWl9'
 VOBIZ_DID_NUMBER = '+918064264631'
 VOBIZ_TRIGGER_URL = 'https://kavyatraders.in/trigger-call'
 CALL_LOGS_PATH = os.path.join(get_active_data_dir(), "call_logs_vault.json")
