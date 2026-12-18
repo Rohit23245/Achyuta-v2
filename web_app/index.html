@@ -4246,7 +4246,7 @@
     };
 
     function initUserSession() {
-      if (window.location.search.includes('tab=calling') || window.location.hash === '#calling') {
+      if (window.location.pathname === '/calling' || window.location.search.includes('tab=calling') || window.location.hash === '#calling') {
         try { setTimeout(() => switchTab('calling'), 50); } catch (e) {}
       }
       if (window.location.search.includes('tab=agent') || window.location.search.includes('tab=meetings')) {
@@ -4848,7 +4848,7 @@
       }
     }
     function switchTab(tab) {
-      try { if (tab) window.history.replaceState(null, '', '#' + encodeURIComponent(tab)); } catch (e) {}
+      try { if (tab) window.history.replaceState(null, '', '/' + encodeURIComponent(tab)); } catch (e) {}
         // Keep main sidebar always visible and accessible across all tabs
         const mainSidebar = document.getElementById('main-sidebar');
         const mobileTopBar = document.getElementById('mobile-top-bar');
