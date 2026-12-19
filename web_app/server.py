@@ -6156,7 +6156,10 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             return
 
         elif self.path == "/api/voice_agent/campaign_status":
-            self._send_json({"success": True, "running": CAMPAIGN_RUNNING, **CAMPAIGN_PROGRESS})
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"success": True, "running": CAMPAIGN_RUNNING, **CAMPAIGN_PROGRESS}).encode("utf-8"))
             return
 
         elif self.path == "/api/voice_agent/logs":
@@ -7161,7 +7164,10 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             global CAMPAIGN_STOP_FLAG, CAMPAIGN_RUNNING
             CAMPAIGN_STOP_FLAG = True
             CAMPAIGN_RUNNING = False
-            self._send_json({"success": True, "message": "Campaign stopped"})
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"success": True, "message": "Campaign stopped"}).encode("utf-8"))
             return
 
         elif self.path == "/api/voice_agent/campaign_start":
@@ -7214,7 +7220,10 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                     CAMPAIGN_RUNNING = False
                     CAMPAIGN_PROGRESS["status"] = "stopped" if CAMPAIGN_STOP_FLAG else "completed"
             threading.Thread(target=_run_seq_campaign, daemon=True).start()
-            self._send_json({"success": True, "message": f"Sequential campaign started for {len(numbers)} numbers"})
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"success": True, "message": f"Sequential campaign started for {len(numbers)} numbers"}).encode("utf-8"))
             return
 
         elif self.path == "/api/voice_agent/trigger":
