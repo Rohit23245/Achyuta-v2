@@ -5396,7 +5396,7 @@
             : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-500/15 text-zinc-400 border border-zinc-500/20"><span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>Non-Billable (' + escapeHtml(l.call_status || 'Unanswered') + ')</span>';
 
         return `
-          <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition border-b" style="border-color: var(--border-color);">
+          <tr class="flex flex-wrap sm:table-row items-center hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition border-b" style="border-color: var(--border-color);">
             <td class="py-3 px-3.5 sm:px-4">
               <div class="font-bold text-xs" style="color: var(--text);">${escapeHtml(custName)}</div>
               <div class="text-[11px] text-zinc-400 font-mono mt-0.5">${escapeHtml(phone)}</div>
@@ -5454,7 +5454,7 @@
                   : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-500/15 text-zinc-400 border border-zinc-500/20"><span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>' + escapeHtml(l.call_status || 'Ended') + '</span>';
 
         return `
-          <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition border-b" style="border-color: var(--border-color);">
+          <tr class="flex flex-wrap sm:table-row items-center hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition border-b" style="border-color: var(--border-color);">
             <td class="py-3 px-3.5 sm:px-4 font-bold" style="color: var(--text);">
               <div class="flex items-center gap-2.5">
                 <div class="relative flex-shrink-0">
@@ -11088,7 +11088,7 @@
         const salJson = encodeURIComponent(JSON.stringify(item));
 
         return `
-          <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition border-b" style="border-color: var(--border-color);">
+          <tr class="flex flex-wrap sm:table-row items-center hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition border-b" style="border-color: var(--border-color);">
             <td class="py-3 px-3 md:px-4">
               <div class="flex items-center gap-2.5">
                 <div class="relative flex-shrink-0">
@@ -12224,7 +12224,7 @@
           : 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 border-amber-300 dark:border-amber-800';
 
         return `
-          <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition border-b" style="border-color: var(--border-color);">
+          <tr class="flex flex-wrap sm:table-row items-center hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition border-b" style="border-color: var(--border-color);">
             <td class="py-3 px-3 md:px-6">
               <div class="flex items-center gap-2.5">
                 <div class="relative flex-shrink-0">
@@ -12402,7 +12402,7 @@
         const waLink = clientPhone ? `https://wa.me/${clientPhone}?text=${waText}` : `https://api.whatsapp.com/send?text=${waText}`;
 
         return `
-          <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition border-b" style="border-color: var(--border-color);">
+          <tr class="flex flex-wrap sm:table-row items-center hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition border-b" style="border-color: var(--border-color);">
             <td class="py-3 px-3 md:px-6">
               <div class="flex items-center gap-2.5">
                 <div class="relative flex-shrink-0">
@@ -13126,7 +13126,7 @@
         const initials = clientName.slice(0, 2).toUpperCase();
 
         return `
-          <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition border-b" style="border-color: var(--border-color);">
+          <tr class="flex flex-wrap sm:table-row items-center hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition border-b" style="border-color: var(--border-color);">
             <td class="py-3 px-3 md:px-6">
               <div class="flex items-center gap-2.5">
                 <div class="relative flex-shrink-0">
