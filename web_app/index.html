@@ -2222,7 +2222,29 @@
                 <input id="doc-edit-id" type="hidden">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
                   <input id="doc-name" type="text" placeholder="Doctor Name *" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
-                  <input id="doc-specialty" type="text" placeholder="Specialty (e.g. Ortho)" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
+                  <select id="doc-specialty-select" onchange="const sp=document.getElementById('doc-specialty'); if(this.value==='Other'){sp.classList.remove('hidden');sp.value='';sp.focus();}else{sp.classList.add('hidden');sp.value=this.value;}" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
+                    <option value="">Select Specialty</option>
+                    <option value="General Physician">General Physician</option>
+                    <option value="Cardiologist">Cardiologist (Heart)</option>
+                    <option value="Orthopedic">Orthopedic (Bones)</option>
+                    <option value="Dermatologist">Dermatologist (Skin)</option>
+                    <option value="Pediatrician">Pediatrician (Child)</option>
+                    <option value="Gynecologist">Gynecologist</option>
+                    <option value="Neurologist">Neurologist (Brain)</option>
+                    <option value="ENT Specialist">ENT Specialist</option>
+                    <option value="Ophthalmologist">Ophthalmologist (Eye)</option>
+                    <option value="Dentist">Dentist</option>
+                    <option value="Psychiatrist">Psychiatrist</option>
+                    <option value="Gastroenterologist">Gastroenterologist</option>
+                    <option value="Urologist">Urologist</option>
+                    <option value="Pulmonologist">Pulmonologist</option>
+                    <option value="Endocrinologist">Endocrinologist</option>
+                    <option value="Oncologist">Oncologist</option>
+                    <option value="Nephrologist">Nephrologist</option>
+                    <option value="Physiotherapist">Physiotherapist</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <input id="doc-specialty" type="text" placeholder="Enter custom specialty..." class="hidden px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
                   <input id="doc-phone" type="text" placeholder="Phone *" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
                   <input id="doc-clinic" type="text" placeholder="Clinic / Hospital" class="px-3 py-2 rounded-xl border bg-transparent text-xs" style="border-color: var(--border); color: var(--text);">
                   <div class="flex gap-1.5 items-center sm:col-span-2">
