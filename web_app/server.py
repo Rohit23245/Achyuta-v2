@@ -6419,6 +6419,14 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             return
         elif self.path == "/api/doctors":
             doctors = read_vault_direct_from_sheet("CRM_Doctors") or []
+            if not doctors:
+                _dp = os.path.join(get_active_data_dir(), "doctors_vault.json")
+                if os.path.exists(_dp):
+                    try:
+                        with open(_dp, "r", encoding="utf-8") as _df:
+                            doctors = json.load(_df)
+                    except Exception:
+                        pass
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
@@ -6426,6 +6434,14 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             return
         elif self.path == "/api/bookings":
             bookings = read_vault_direct_from_sheet("CRM_Bookings") or []
+            if not bookings:
+                _bp = os.path.join(get_active_data_dir(), "bookings_vault.json")
+                if os.path.exists(_bp):
+                    try:
+                        with open(_bp, "r", encoding="utf-8") as _bf:
+                            bookings = json.load(_bf)
+                    except Exception:
+                        pass
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
