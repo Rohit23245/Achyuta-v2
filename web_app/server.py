@@ -6402,8 +6402,8 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/json")
             self.end_headers()
             fpath = os.path.join(get_active_data_dir(), "calling_lists_vault.json")
-            lists = []
-            if os.path.exists(fpath):
+            lists = read_vault_direct_from_sheet("CRM_CallingLists") or []
+            if not lists and os.path.exists(fpath):
                 try:
                     with open(fpath, "r", encoding="utf-8") as f:
                         lists = json.load(f)
@@ -7291,8 +7291,8 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             body = self.rfile.read(content_length).decode('utf-8')
             data = json.loads(body)
             fpath = os.path.join(get_active_data_dir(), "calling_lists_vault.json")
-            lists = []
-            if os.path.exists(fpath):
+            lists = read_vault_direct_from_sheet("CRM_CallingLists") or []
+            if not lists and os.path.exists(fpath):
                 try:
                     with open(fpath, "r", encoding="utf-8") as f:
                         lists = json.load(f)
@@ -7315,6 +7315,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             try:
                 with open(fpath, "w", encoding="utf-8") as f:
                     json.dump(lists, f, ensure_ascii=False, indent=2)
+                write_vault_direct_to_sheet("CRM_CallingLists", lists)
             except: pass
 
             self.send_response(200)
@@ -7329,8 +7330,8 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             data = json.loads(body)
             list_id = data.get("id")
             fpath = os.path.join(get_active_data_dir(), "calling_lists_vault.json")
-            lists = []
-            if os.path.exists(fpath):
+            lists = read_vault_direct_from_sheet("CRM_CallingLists") or []
+            if not lists and os.path.exists(fpath):
                 try:
                     with open(fpath, "r", encoding="utf-8") as f:
                         lists = json.load(f)
@@ -7340,6 +7341,7 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             try:
                 with open(fpath, "w", encoding="utf-8") as f:
                     json.dump(lists, f, ensure_ascii=False, indent=2)
+                write_vault_direct_to_sheet("CRM_CallingLists", lists)
             except: pass
 
             self.send_response(200)
