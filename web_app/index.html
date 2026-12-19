@@ -7523,7 +7523,7 @@
       const steps = getEnteredSpeechSteps();
       saveSpeechStepsToStorage();
 
-      const message = steps[0] || '';
+      const message = steps[0] || (typeof callingScriptConfig !== 'undefined' && (callingScriptConfig.greeting || (callingScriptConfig.flow_steps && callingScriptConfig.flow_steps[0]))) || 'Namaste! Main Achyuta Enterprise se baat kar rahi hoon.';
       const remainingSteps = steps.slice(1);
       const intent = remainingSteps.length > 0 
         ? remainingSteps.map((s, idx) => `Step ${idx + 2}: ${s}`).join(' | ') 
@@ -7577,7 +7577,7 @@
         return;
       }
 
-      const message = steps[0] || '';
+      const message = steps[0] || (typeof callingScriptConfig !== 'undefined' && (callingScriptConfig.greeting || (callingScriptConfig.flow_steps && callingScriptConfig.flow_steps[0]))) || 'Namaste! Main Achyuta Enterprise se baat kar rahi hoon.';
       // Combine subsequent steps as cumulative dynamic response guidance
       const remainingSteps = steps.slice(1);
       const intent = remainingSteps.length > 0 
