@@ -7188,6 +7188,14 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                                 st = get_live_call_state(c_uuid)
                                 if st and st.get("status") in ("ended", "completed", "busy", "failed"):
                                     break
+                                try:
+                                    vr = requests.get(f"https://api.vobiz.ai/api/v1/Account/{VOBIZ_AUTH_ID}/Call/{c_uuid}/", headers={"X-Auth-ID": VOBIZ_AUTH_ID, "X-Auth-Token": VOBIZ_AUTH_TOKEN}, timeout=4)
+                                    if vr.status_code == 200:
+                                        vd = vr.json()
+                                        if vd.get("end_time") or vd.get("hangup_cause"):
+                                            break
+                                except Exception:
+                                    pass
                 finally:
                     CAMPAIGN_RUNNING = False
             threading.Thread(target=_run_seq_campaign, daemon=True).start()
