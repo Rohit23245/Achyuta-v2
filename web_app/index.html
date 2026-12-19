@@ -4248,6 +4248,7 @@
     function initUserSession() {
       const _pTab = window.location.pathname.replace(/^\/+|\/+$/g, '');
       if (_pTab && ['calling','clients','dashboard','tasks','projects','accounts','salary','invoices','proposals','staff','meetings'].includes(_pTab)) {
+        try { if (_pTab === 'calling' && typeof loadCallingScriptConfig === 'function') loadCallingScriptConfig(); } catch (e) {}
         try { setTimeout(() => switchTab(_pTab), 50); } catch (e) {}
       } else if (window.location.search.includes('tab=calling') || window.location.hash === '#calling') {
         try { setTimeout(() => switchTab('calling'), 50); } catch (e) {}
