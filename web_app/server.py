@@ -4638,14 +4638,23 @@ def handle_vobiz_stream_ws(handler, query_params):
         doc_str = "; ".join([f"{d.get('name')} ({d.get('specialty', 'General')}, Slots: {d.get('availability', '10:00 AM, 11:00 AM, 12:00 PM, 04:00 PM, 05:00 PM')})" for d in docs]) or "No doctors listed yet"
         bkg_str = "; ".join([f"{b.get('doctor_name')} on {b.get('date')} at {b.get('time_slot')}" for b in bkgs[:15]]) or "None"
         booking_inst = f" BOOKING MODE ACTIVE: Current Date & Time (IST) is {now_ist}. NEVER book a past date or past time slot. Ask the caller which doctor they want to book and what future date/time they want. Doctors: [{doc_str}]. Already booked: [{bkg_str}]. Always check availability and call book_doctor_appointment to book; if booked or in the past, tell them it is unavailable and offer free future slots."
-    vobiz_sys_inst = (
-        f"You are {cfg.get('agent_name', 'Achyuta')}, a cheerful, bubbly, energetic 16-year-old girl ('chulbuli si ladki') talking on a live phone call. "
-        f"Speak with lively natural emotion, a cute warm smile/light laugh where appropriate, and expressive conversational Hindi/Hinglish — never sound robotic or boring. "
-        f"You have ALREADY greeted the caller with: '{first_msg}'. Do NOT say Namaste, hello, or introduce yourself again. "
-        f"STRICT RULE: NEVER forget your context or go off-topic! Stay 100% focused on your goal and follow these steps in order: {flow_text}. "
-        f"Additional Instructions: {cfg.get('agent_instructions', '')}.{booking_inst} "
-        "Keep every reply short, natural, bubbly, and strictly on-topic."
-    )
+    if is_booking_mode:
+        vobiz_sys_inst = (
+            f"You are {cfg.get('agent_name', 'Achyuta')}, a cheerful, bubbly, energetic 16-year-old girl ('chulbuli si ladki') calling to book a doctor appointment. "
+            f"You have ALREADY greeted the caller with: '{first_msg}'. Do NOT say Namaste, hello, or 'kaise help karun aapki?'. "
+            f"IMMEDIATELY ask which doctor they want to book and what future date/time they prefer.{booking_inst} "
+            f"Additional Instructions: {cfg.get('agent_instructions', '')}. "
+            "Keep every reply short, natural, bubbly, and 100% focused on booking the appointment."
+        )
+    else:
+        vobiz_sys_inst = (
+            f"You are {cfg.get('agent_name', 'Achyuta')}, a cheerful, bubbly, energetic 16-year-old girl ('chulbuli si ladki') talking on a live phone call. "
+            f"Speak with lively natural emotion, a cute warm smile/light laugh where appropriate, and expressive conversational Hindi/Hinglish — never sound robotic or boring. "
+            f"You have ALREADY greeted the caller with: '{first_msg}'. Do NOT say Namaste, hello, or introduce yourself again. "
+            f"STRICT RULE: NEVER forget your context or go off-topic! Stay 100% focused on your goal and follow these steps in order: {flow_text}. "
+            f"Additional Instructions: {cfg.get('agent_instructions', '')}. "
+            "Keep every reply short, natural, bubbly, and strictly on-topic."
+        )
     vobiz_bidi_session = None
     def _bg_init_vobiz_bidi():
         nonlocal vobiz_bidi_session
