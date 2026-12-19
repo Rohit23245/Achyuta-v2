@@ -4701,12 +4701,18 @@ def handle_vobiz_stream_ws(handler, query_params):
             }
             send_ws_frame(raw_sock, 0x1, json.dumps(frame))
             if next_time is None:
-                next_time = time.monotonic()
+                # Let first 4 frames (80ms) burst into Vobiz jitter buffer before pacing
+                frames_sent = getattr(_send_frame_chunk, "_burst", 0) + 1
+                _send_frame_chunk._burst = frames_sent
+                if frames_sent >= 4:
+                    next_time = time.monotonic()
+                    _send_frame_chunk._burst = 0
+                return
             next_time += frame_duration
             sleep_dur = next_time - time.monotonic()
             if sleep_dur > 0:
                 time.sleep(sleep_dur)
-            else:
+            elif sleep_dur < -0.1:
                 next_time = time.monotonic()
 
         while True:
