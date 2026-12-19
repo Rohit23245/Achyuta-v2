@@ -4356,6 +4356,8 @@ class LiveGeminiBidiSession:
 # "paid" -> Sarvam AI Bulbul v4 Flash (~₹1.50 - ₹2.00 / minute)
 VOICE_PROVIDER = os.environ.get("VOICE_PROVIDER", "free").lower()
 BOOKING_MODE = False
+CAMPAIGN_RUNNING = False
+CAMPAIGN_STOP_FLAG = False
 SARVAM_API_KEY = os.environ.get("SARVAM_API_KEY", "sk_1wz4vph4_mOu5MjmmIeUKjDMsCPYGAudV")
 SARVAM_SPEAKER = os.environ.get("SARVAM_SPEAKER", "kavya_hi_conversational")
 SARVAM_COST_PER_MIN_INR = 2.0  # ~₹1.50 - ₹2.00 per minute
@@ -7148,6 +7150,48 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                 self.send_header("Content-Type", "application/json")
                 self.end_headers()
                 self.wfile.write(json.dumps({"success": False, "error": str(e)}).encode("utf-8"))
+            return
+
+        elif self.path == "/api/voice_agent/campaign_stop":
+            global CAMPAIGN_STOP_FLAG, CAMPAIGN_RUNNING
+            CAMPAIGN_STOP_FLAG = True
+            CAMPAIGN_RUNNING = False
+            self._send_json({"success": True, "message": "Campaign stopped"})
+            return
+
+        elif self.path == "/api/voice_agent/campaign_start":
+            content_length = int(self.headers.get('Content-Length', 0))
+            body = self.rfile.read(content_length).decode('utf-8')
+            data = json.loads(body)
+            numbers = data.get("numbers") or []
+            custom_msg = data.get("custom_message", "")
+            resp_intent = data.get("response_intent", "")
+            agent_inst = data.get("agent_instructions", "")
+            CAMPAIGN_STOP_FLAG = False
+            CAMPAIGN_RUNNING = True
+            def _run_seq_campaign():
+                global CAMPAIGN_RUNNING, CAMPAIGN_STOP_FLAG
+                try:
+                    for num in numbers:
+                        if CAMPAIGN_STOP_FLAG:
+                            break
+                        clean = re.sub(r'[^0-9]', '', str(num))
+                        if len(clean) < 10:
+                            continue
+                        ok, msg, res = trigger_ai_outbound_call(clean, "Customer", custom_msg, resp_intent, agent_inst)
+                        c_uuid = (res or {}).get("request_uuid") or (res or {}).get("call_uuid") or ""
+                        if ok and c_uuid:
+                            for _ in range(60):  # wait up to 180s for call to finish
+                                if CAMPAIGN_STOP_FLAG:
+                                    break
+                                time.sleep(3)
+                                st = get_live_call_state(c_uuid)
+                                if st and st.get("status") in ("ended", "completed", "busy", "failed"):
+                                    break
+                finally:
+                    CAMPAIGN_RUNNING = False
+            threading.Thread(target=_run_seq_campaign, daemon=True).start()
+            self._send_json({"success": True, "message": f"Sequential campaign started for {len(numbers)} numbers"})
             return
 
         elif self.path == "/api/voice_agent/trigger":
