@@ -7668,7 +7668,7 @@
               } else {
                 clearInterval(_campTimer);
                 document.getElementById('btn-end-campaign')?.classList.add('hidden');
-                if (btn) { btn.disabled = false; updateCallingNumberCountBadge(); }
+                if (btn) { btn.disabled = false; btn.innerHTML = '<span>Call Now</span>'; updateCallingNumberCountBadge(); }
                 showScreenToast(sd && sd.status === 'stopped' ? 'Campaign stopped!' : 'All campaign calls completed!');
                 if (typeof loadCallingAgentData === 'function') loadCallingAgentData();
               }
