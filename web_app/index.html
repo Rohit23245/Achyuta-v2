@@ -7663,7 +7663,7 @@
                 try {
                   const sr = await fetch(`/api/voice_agent/call_status/${encodeURIComponent(cUuid)}`);
                   const sd = await sr.json();
-                  if (sd && (sd.is_ended || sd.status === 'ended' || sd.status === 'completed' || sd.status === 'busy' || sd.status === 'failed')) break;
+                  if (sd && (sd.is_ended === true || sd.status === 'ended' || sd.status === 'completed' || sd.status === 'busy' || sd.status === 'failed')) break;
                 } catch (e) { break; }
               }
             } else {
@@ -15944,6 +15944,8 @@
     }
     let _bookingsList = [];
     async function loadBookings() {
+      const box = document.getElementById('bookings-list-body');
+      if (box) box.innerHTML = '<div class="py-8 text-center text-xs text-zinc-400"><div class="inline-flex items-center gap-2"><svg class="w-4 h-4 animate-spin text-teal-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Loading bookings...</span></div></div>';
       try {
         const res = await fetch('/api/bookings');
         const data = await res.json();
