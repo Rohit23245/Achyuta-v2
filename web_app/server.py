@@ -4672,8 +4672,8 @@ def handle_vobiz_stream_ws(handler, query_params):
     def _vobiz_audio_sender_worker():
         import struct
         pending_pcm = bytearray()
-        chunk_size = 1920  # 40ms of 24kHz 16-bit mono PCM (reduces CPU jitter on free tier)
-        frame_duration = 0.040
+        chunk_size = 960  # 20ms of 24kHz 16-bit mono PCM (required by Vobiz playAudio)
+        frame_duration = 0.020
         next_time = None
 
         def _send_frame_chunk(chunk):
