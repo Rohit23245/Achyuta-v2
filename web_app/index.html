@@ -7654,9 +7654,21 @@
             showScreenToast(`Calling (${i+1}/${targetNumbers.length}): ${clean}...`);
           }
           await triggerDirectCall(clean, 'Customer', message, intent, instructions);
-          // If multiple numbers, brief pause between triggers
-          if (i < numbers.length - 1) {
-            await new Promise(r => setTimeout(r, 1500));
+          // Wait for current call to finish before dialing next lead in list
+          if (i < targetNumbers.length - 1) {
+            const cUuid = (typeof activeMonitorCallUuid !== 'undefined' && activeMonitorCallUuid) ? activeMonitorCallUuid : '';
+            if (cUuid) {
+              for (let w = 0; w < 40; w++) {
+                await new Promise(r => setTimeout(r, 3000));
+                try {
+                  const sr = await fetch(`/api/voice_agent/call_status/${encodeURIComponent(cUuid)}`);
+                  const sd = await sr.json();
+                  if (sd && (sd.is_ended || sd.status === 'ended' || sd.status === 'completed' || sd.status === 'busy' || sd.status === 'failed')) break;
+                } catch (e) { break; }
+              }
+            } else {
+              await new Promise(r => setTimeout(r, 5000));
+            }
           }
         }
       } catch (e) {
