@@ -5069,6 +5069,8 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path.split("?")[0].rstrip("/") in ("/calling", "/clients", "/dashboard", "/tasks", "/projects", "/accounts", "/salary", "/invoices", "/proposals", "/staff", "/meetings"):
+            self.path = "/index.html"
         _active_user_dir.set(get_user_data_dir_from_headers(self.headers))
         # WebSocket Streaming Endpoints: /ws (Telephony) and /ws/live_audio (Web Browser Live Voice)
         if self.path.startswith("/ws") and self.headers.get("Upgrade", "").lower() == "websocket":
