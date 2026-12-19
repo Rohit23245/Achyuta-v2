@@ -7672,7 +7672,7 @@
                 showScreenToast(sd && sd.status === 'stopped' ? 'Campaign stopped!' : 'All campaign calls completed!');
                 if (typeof loadCallingAgentData === 'function') loadCallingAgentData();
               }
-            } catch (e) { clearInterval(_campTimer); }
+            } catch (e) { /* keep polling on transient error */ }
           }, 2500);
           return;
         }
