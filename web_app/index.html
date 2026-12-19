@@ -9682,7 +9682,7 @@
             const net = parseFloat(p.net_amount) || 0;
             const base = parseFloat(p.base_salary) || 0;
             return `
-              <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition">
+              <tr class="flex flex-wrap sm:table-row items-center hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition">
                 <td class="px-3.5 py-2.5 font-bold" style="color: var(--text);">${p.month || '-'}</td>
                 <td class="px-3.5 py-2.5">₹${base.toLocaleString('en-IN')}</td>
                 <td class="px-3.5 py-2.5 text-[10px]">
@@ -11924,7 +11924,7 @@
         const detailsId = rowId + '-details';
 
         return `
-          <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition">
+          <tr class="flex flex-wrap sm:table-row items-center hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition">
             <td class="px-4 md:px-6 py-3.5 font-semibold text-xs" style="color: var(--text);">
               <div class="font-bold truncate max-w-[140px] md:max-w-none">${escapeHtml(a.staff_name || a.staff_username)}</div>
               <div class="text-[10px] text-zinc-400 font-mono sm:hidden">${a.punch_in || '-'} ~ ${a.punch_out || '-'}</div>
@@ -12741,7 +12741,7 @@
         const prioBadge = t.priority === 'High' ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300';
 
         return `
-          <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition">
+          <tr class="flex flex-wrap sm:table-row items-center hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition">
             <td class="px-4 md:px-6 py-3.5 font-mono font-bold text-xs" style="color: var(--text);">${t.ticket_no}</td>
             <td class="px-4 md:px-6 py-3.5">
               <div class="font-bold text-xs truncate max-w-[140px] md:max-w-none" style="color: var(--text);">${escapeHtml(t.subject)}</div>
@@ -13244,7 +13244,7 @@
         const menuId = rowId + '-menu';
 
         return `
-          <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition">
+          <tr class="flex flex-wrap sm:table-row items-center hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition">
             <td class="px-4 md:px-6 py-3.5">
               <div class="font-bold text-xs truncate max-w-[140px] md:max-w-none" style="color: var(--text);">${escapeHtml(c.title)}</div>
               <div class="text-[10px] text-zinc-400 sm:hidden">${escapeHtml(c.client_company || c.client_name)}</div>
@@ -14259,7 +14259,7 @@
           const tbody = document.getElementById('invoices-tbody');
           if (tbody) {
             tbody.innerHTML = filtered.map(inv => `
-              <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition">
+              <tr class="flex flex-wrap sm:table-row items-center hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition">
                 <td class="px-6 py-4 font-mono font-bold text-xs" style="color: var(--text);">${inv.id}</td>
                 <td class="px-6 py-4">
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${inv.status === 'Paid' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'}">${inv.status}</span>
@@ -14287,7 +14287,7 @@
           const tbody = document.getElementById('meetings-tbody');
           if (tbody) {
             tbody.innerHTML = filtered.map(m => `
-              <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition">
+              <tr class="flex flex-wrap sm:table-row items-center hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition">
                 <td class="px-6 py-4 font-bold text-xs" style="color: var(--text);">${escapeHtml(m.title)}</td>
                 <td class="px-6 py-4 font-semibold text-xs" style="color: var(--text);">${escapeHtml(m.client || 'Internal')}</td>
                 <td class="px-6 py-4 text-xs font-mono text-zinc-400">${m.date || 'TBD'}</td>
