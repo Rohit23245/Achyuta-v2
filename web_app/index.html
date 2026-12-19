@@ -2079,24 +2079,19 @@
                   </div>
                 </div>
 
-                <!-- Select Campaign Calling List (Radio Buttons) -->
+                <!-- Single / List Segmented Switch -->
                 <div class="pt-1 border-t" style="border-color: var(--border-color);">
                   <div class="flex items-center justify-between mb-2">
-                    <label class="block text-xs font-bold flex items-center gap-1.5" style="color: var(--text);">
-                      <svg class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
-                      <span>Direct Number / List</span>
-                    </label>
+                    <span class="text-xs font-bold" style="color: var(--text);">Call Mode</span>
+                    <div class="inline-flex p-0.5 rounded-xl border" style="background-color: var(--input-bg); border-color: var(--border-color);">
+                      <button type="button" id="btn-mode-single" onclick="document.getElementById('dialer-list-box').classList.add('hidden'); document.getElementById('simple-call-phone').closest('div').parentElement.classList.remove('hidden'); this.className='px-3 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white transition cursor-pointer'; document.getElementById('btn-mode-list').className='px-3 py-1 rounded-lg text-xs font-semibold text-zinc-400 transition cursor-pointer'; if(typeof handleSelectCallingListRadio==='function') handleSelectCallingListRadio('');" class="px-3 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white transition cursor-pointer">Single</button>
+                      <button type="button" id="btn-mode-list" onclick="document.getElementById('dialer-list-box').classList.remove('hidden'); document.getElementById('simple-call-phone').closest('div').parentElement.classList.add('hidden'); this.className='px-3 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white transition cursor-pointer'; document.getElementById('btn-mode-single').className='px-3 py-1 rounded-lg text-xs font-semibold text-zinc-400 transition cursor-pointer';" class="px-3 py-1 rounded-lg text-xs font-semibold text-zinc-400 transition cursor-pointer">List</button>
+                    </div>
                   </div>
-
-                  <!-- Radio selection list container -->
-                  <div id="calling-list-radio-container" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1">
-                    <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition" style="background-color: var(--input-bg); border-color: var(--border-color);">
-                      <div class="flex items-center gap-2.5">
-                        <input type="radio" name="calling_list_radio" value="" checked onchange="handleSelectCallingListRadio('')" class="w-4 h-4 text-teal-600 focus:ring-teal-500">
-                        <span class="text-xs font-semibold" style="color: var(--text);">Direct Number (No List)</span>
-                      </div>
-                      <span class="text-[10px] font-mono text-zinc-400">Manual Entry</span>
-                    </label>
+                  <div id="dialer-list-box" class="hidden">
+                    <div id="calling-list-radio-container" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1">
+                      <div class="p-3 rounded-xl border text-center text-xs text-zinc-400" style="background-color: var(--input-bg); border-color: var(--border-color);">No list selected</div>
+                    </div>
                   </div>
                 </div>
 
