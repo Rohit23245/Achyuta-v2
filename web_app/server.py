@@ -4644,7 +4644,7 @@ def handle_vobiz_stream_ws(handler, query_params):
         vobiz_sys_inst = (
             f"{bp_base}{booking_inst} "
             f"Additional Instructions: {cfg.get('agent_instructions', '')}. "
-            "Keep every reply short, natural, bubbly, and 100% focused on booking the appointment."
+            "STRICT LANGUAGE RULE: Speak ONLY in natural conversational Hindi or Hinglish (NEVER speak in pure English). Keep every reply short, natural, bubbly, and 100% focused on booking the appointment."
         )
     else:
         vobiz_sys_inst = (
