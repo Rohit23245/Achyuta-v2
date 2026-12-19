@@ -4347,6 +4347,7 @@ class LiveGeminiBidiSession:
 # "free" -> Google Gemini TTS (Free)
 # "paid" -> Sarvam AI Bulbul v4 Flash (~₹1.50 - ₹2.00 / minute)
 VOICE_PROVIDER = os.environ.get("VOICE_PROVIDER", "free").lower()
+BOOKING_MODE = False
 SARVAM_API_KEY = os.environ.get("SARVAM_API_KEY", "sk_1wz4vph4_mOu5MjmmIeUKjDMsCPYGAudV")
 SARVAM_SPEAKER = os.environ.get("SARVAM_SPEAKER", "kavya_hi_conversational")
 SARVAM_COST_PER_MIN_INR = 2.0  # ~₹1.50 - ₹2.00 per minute
@@ -4628,7 +4629,8 @@ def handle_vobiz_stream_ws(handler, query_params):
     flow_steps = cfg.get('flow_steps') or steps_list or []
     flow_text = " | ".join([f"Flow {idx+1}: {s}" for idx, s in enumerate(flow_steps)]) if flow_steps else cfg.get('second_response_intent', '')
     booking_inst = ""
-    if cfg.get("booking_mode"):
+    is_booking_mode = bool(BOOKING_MODE or cfg.get("booking_mode"))
+    if is_booking_mode:
         from datetime import datetime as _dt, timezone as _tz, timedelta as _td
         now_ist = _dt.now(_tz(_td(hours=5, minutes=30))).strftime("%Y-%m-%d %I:%M %p (%A)")
         docs = read_vault_direct_from_sheet("CRM_Doctors") or []
@@ -4948,7 +4950,7 @@ def handle_vobiz_stream_ws(handler, query_params):
                                         next_step_idx = current_step_index + 1
                                         gk_text = str(flow_steps[next_step_idx]).strip() if next_step_idx < len(flow_steps) and str(flow_steps[next_step_idx]).strip() else ""
                                         active_vp_turn = "paid" if (VOICE_PROVIDER == "paid" or str(get_calling_script_config().get("voice_provider", "")).lower() == "paid") else "free"
-                                        if not cfg.get("booking_mode") and active_vp_turn == "paid" and gk_text:
+                                        if not is_booking_mode and active_vp_turn == "paid" and gk_text:
                                             paid_pcm = get_pcm24_from_text(gk_text)
                                             if paid_pcm:
                                                 _vobiz_stream_and_track(paid_pcm)
@@ -4971,8 +4973,8 @@ def handle_vobiz_stream_ws(handler, query_params):
 
                                         # Re-enter continuous listening state
                                         print(f"[Vobiz Stream] Turn {current_step_index} delivered. Listening for caller response...", flush=True)
-                                        booking_done = bool(cfg.get("booking_mode") and getattr(vobiz_bidi_session, "booking_completed", False))
-                                        if booking_done or (not cfg.get("booking_mode") and len(flow_steps) >= 1 and current_step_index >= (len(flow_steps) - 1)):
+                                        booking_done = bool(is_booking_mode and getattr(vobiz_bidi_session, "booking_completed", False))
+                                        if booking_done or (not is_booking_mode and len(flow_steps) >= 1 and current_step_index >= (len(flow_steps) - 1)):
                                             print(f"[Vobiz Stream] Last flow step ({len(flow_steps)}) completed. Waiting for audio playback before auto-ending call...", flush=True)
                                             wait_sec = max(0.0, bot_playback_until - time.time()) + 0.6
                                             if wait_sec > 0:
@@ -7075,6 +7077,9 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             body = self.rfile.read(content_length).decode('utf-8')
             try:
                 data = json.loads(body)
+                if "booking_mode" in data:
+                    global BOOKING_MODE
+                    BOOKING_MODE = bool(data["booking_mode"])
                 if data.get("voice_provider"):
                     global VOICE_PROVIDER
                     VOICE_PROVIDER = str(data["voice_provider"]).strip().lower()
