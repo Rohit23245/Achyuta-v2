@@ -6854,9 +6854,14 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             body = self.rfile.read(content_length).decode('utf-8') if content_length > 0 else "{}"
             payload = json.loads(body)
             action = payload.get("action", "add")
-            doctors = read_vault_direct_from_sheet("CRM_Doctors")
-            if doctors is None:
-                doctors = []
+            doctors = read_vault_direct_from_sheet("CRM_Doctors") or []
+            _dp = os.path.join(get_active_data_dir(), "doctors_vault.json")
+            if not doctors and os.path.exists(_dp):
+                try:
+                    with open(_dp, "r", encoding="utf-8") as _df:
+                        doctors = json.load(_df)
+                except Exception:
+                    doctors = []
             if action == "add":
                 new_doc = {
                     "id": f"DOC-{int(time.time()) % 100000}",
@@ -6868,6 +6873,11 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                     "created_at": datetime.now().strftime("%Y-%m-%d")
                 }
                 doctors.insert(0, new_doc)
+                try:
+                    with open(_dp, "w", encoding="utf-8") as _df:
+                        json.dump(doctors, _df, indent=2)
+                except Exception:
+                    pass
                 ok = write_vault_direct_to_sheet("CRM_Doctors", doctors)
                 self.send_response(200 if ok else 500)
                 self.send_header("Content-Type", "application/json")
