@@ -7202,6 +7202,11 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                                         vd = vr.json()
                                         if vd.get("end_time") or vd.get("hangup_cause"):
                                             break
+                                    elif vr.status_code == 404:
+                                        # request_uuid != call_uuid: check latest Vobiz call log for this number
+                                        v_calls = fetch_vobiz_real_call_logs() or []
+                                        if v_calls and clean[-10:] in str(v_calls[0].get("to_number") or v_calls[0].get("to") or "") and (v_calls[0].get("end_time") or v_calls[0].get("hangup_cause")):
+                                            break
                                 except Exception:
                                     pass
                         CAMPAIGN_PROGRESS["done"] = idx + 1
