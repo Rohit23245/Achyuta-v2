@@ -6533,7 +6533,11 @@
       setVal('script-voice-gender', callingScriptConfig.voice_gender);
       setVal('script-voice-provider', callingScriptConfig.voice_provider || 'free');
       const bkEl = document.getElementById('flow-booking-toggle');
-      if (bkEl) bkEl.checked = Boolean(callingScriptConfig.booking_mode || localStorage.getItem('achyuta_booking_mode') === '1');
+      const bkActive = Boolean(callingScriptConfig.booking_mode || localStorage.getItem('achyuta_booking_mode') === '1');
+      if (bkEl) bkEl.checked = bkActive;
+      if (bkActive && !callingScriptConfig.booking_mode) {
+        fetch('/api/voice_agent/script_config', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ booking_mode: true }) }).catch(() => {});
+      }
       setVal('script-language', callingScriptConfig.language);
       setVal('script-greeting-text', callingScriptConfig.greeting);
       setVal('script-plans-pitch', callingScriptConfig.plans_pitch_speech);
