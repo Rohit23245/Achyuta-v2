@@ -7187,12 +7187,14 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                     for idx, num in enumerate(numbers):
                         if CAMPAIGN_STOP_FLAG:
                             break
-                        clean = re.sub(r'[^0-9]', '', str(num))
-                        if len(clean) < 10:
-                            continue
-                        CAMPAIGN_PROGRESS["current"] = idx + 1
-                        CAMPAIGN_PROGRESS["current_phone"] = clean
-                        ok, msg, res = trigger_ai_outbound_call(clean, "Customer", custom_msg, resp_intent, agent_inst)
+                        try:
+                            clean = re.sub(r'[^0-9]', '', str(num))
+                            if len(clean) < 10:
+                                CAMPAIGN_PROGRESS["done"] = idx + 1
+                                continue
+                            CAMPAIGN_PROGRESS["current"] = idx + 1
+                            CAMPAIGN_PROGRESS["current_phone"] = clean
+                            ok, msg, res = trigger_ai_outbound_call(clean, "Customer", custom_msg, resp_intent, agent_inst)
                         c_uuid = (res or {}).get("request_uuid") or (res or {}).get("call_uuid") or ""
                         if ok and c_uuid:
                             for _ in range(60):  # wait up to 180s for call to finish
@@ -7215,6 +7217,8 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                                             break
                                 except Exception:
                                     pass
+                        except Exception as ce:
+                            print(f"[Campaign] Error on {num}: {ce}", flush=True)
                         CAMPAIGN_PROGRESS["done"] = idx + 1
                 finally:
                     CAMPAIGN_RUNNING = False
