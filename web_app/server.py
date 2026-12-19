@@ -4358,6 +4358,7 @@ VOICE_PROVIDER = os.environ.get("VOICE_PROVIDER", "free").lower()
 BOOKING_MODE = False
 CAMPAIGN_RUNNING = False
 CAMPAIGN_STOP_FLAG = False
+CAMPAIGN_PROGRESS = {"current": 0, "total": 0, "done": 0, "current_phone": "", "status": "idle"}
 SARVAM_API_KEY = os.environ.get("SARVAM_API_KEY", "sk_1wz4vph4_mOu5MjmmIeUKjDMsCPYGAudV")
 SARVAM_SPEAKER = os.environ.get("SARVAM_SPEAKER", "kavya_hi_conversational")
 SARVAM_COST_PER_MIN_INR = 2.0  # ~₹1.50 - ₹2.00 per minute
@@ -6154,6 +6155,10 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             self.wfile.write(json.dumps({"success": True, "data": balance_data}).encode("utf-8"))
             return
 
+        elif self.path == "/api/voice_agent/campaign_status":
+            self._send_json({"success": True, "running": CAMPAIGN_RUNNING, **CAMPAIGN_PROGRESS})
+            return
+
         elif self.path == "/api/voice_agent/logs":
             logs = get_ai_call_logs_data()
             rec_dir = os.path.join(os.path.dirname(__file__), "recordings_cache")
@@ -7170,14 +7175,17 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
             CAMPAIGN_STOP_FLAG = False
             CAMPAIGN_RUNNING = True
             def _run_seq_campaign():
-                global CAMPAIGN_RUNNING, CAMPAIGN_STOP_FLAG
+                global CAMPAIGN_RUNNING, CAMPAIGN_STOP_FLAG, CAMPAIGN_PROGRESS
+                CAMPAIGN_PROGRESS = {"current": 0, "total": len(numbers), "done": 0, "current_phone": "", "status": "running"}
                 try:
-                    for num in numbers:
+                    for idx, num in enumerate(numbers):
                         if CAMPAIGN_STOP_FLAG:
                             break
                         clean = re.sub(r'[^0-9]', '', str(num))
                         if len(clean) < 10:
                             continue
+                        CAMPAIGN_PROGRESS["current"] = idx + 1
+                        CAMPAIGN_PROGRESS["current_phone"] = clean
                         ok, msg, res = trigger_ai_outbound_call(clean, "Customer", custom_msg, resp_intent, agent_inst)
                         c_uuid = (res or {}).get("request_uuid") or (res or {}).get("call_uuid") or ""
                         if ok and c_uuid:
@@ -7196,8 +7204,10 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                                             break
                                 except Exception:
                                     pass
+                        CAMPAIGN_PROGRESS["done"] = idx + 1
                 finally:
                     CAMPAIGN_RUNNING = False
+                    CAMPAIGN_PROGRESS["status"] = "stopped" if CAMPAIGN_STOP_FLAG else "completed"
             threading.Thread(target=_run_seq_campaign, daemon=True).start()
             self._send_json({"success": True, "message": f"Sequential campaign started for {len(numbers)} numbers"})
             return
