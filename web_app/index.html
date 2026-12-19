@@ -2311,6 +2311,11 @@
 
                 <div class="space-y-4 pt-1">
                   <div>
+                    <label class="block text-xs font-bold mb-1.5" style="color: var(--text);">Booking Mode Dedicated Prompt:</label>
+                    <textarea id="simple-booking-prompt" rows="3" placeholder="e.g. Aapko kis doctor ka appointment book karna hai aur kis date/time par?..." class="w-full p-3.5 rounded-xl border text-xs leading-relaxed focus:outline-none focus:border-teal-500 custom-scroll font-medium" style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--text);"></textarea>
+                    <p class="text-[11px] text-zinc-400 mt-1">Booking Mode ON hone par agent is prompt ke hisab se baat karega.</p>
+                  </div>
+                  <div>
                     <label class="block text-xs font-bold mb-1.5" style="color: var(--text);">Agent Instructions (Prompt & Tone Mandate):</label>
                     <textarea id="simple-call-instructions" rows="6" placeholder="e.g. Idhar udhar ki baat bilkul na kare, customer ki baat ko dhyan se sunkar short and direct response de, hamesha respectful professional tone me baat kare..." class="w-full p-3.5 rounded-xl border text-xs leading-relaxed focus:outline-none focus:border-teal-500 custom-scroll font-medium" style="background-color: var(--input-bg); border-color: var(--input-border); color: var(--text);">Idhar udhar ki baat bilkul na kare, customer ki baat ko dhyan se sunkar short and direct response de, hamesha respectful professional tone me baat kare.</textarea>
                     <p class="text-[11px] text-zinc-400 mt-1.5">Ye instructions AI agent ke live voice conversation ke dauraan real-time enforce hoti hain.</p>
@@ -6528,6 +6533,8 @@
       setVal('script-voice-gender', callingScriptConfig.voice_gender);
       setVal('script-voice-provider', callingScriptConfig.voice_provider || 'free');
       const bkEl = document.getElementById('flow-booking-toggle');
+      const bpInputEl = document.getElementById('simple-booking-prompt');
+      if (bpInputEl && callingScriptConfig.booking_prompt) bpInputEl.value = callingScriptConfig.booking_prompt;
       const bkActive = Boolean(callingScriptConfig.booking_mode || localStorage.getItem('achyuta_booking_mode') === '1');
       if (bkEl) bkEl.checked = bkActive;
       if (bkActive && !callingScriptConfig.booking_mode) {
@@ -7029,7 +7036,8 @@
       const faqsEl = document.getElementById('campaign-faqs');
 
       const vpEl = document.getElementById('script-voice-provider');
-      const payload = { agent_instructions: instructions, voice_provider: vpEl ? vpEl.value : 'free' };
+      const bpEl = document.getElementById('simple-booking-prompt');
+      const payload = { agent_instructions: instructions, voice_provider: vpEl ? vpEl.value : 'free', booking_prompt: bpEl ? bpEl.value.trim() : '' };
       if (flowSteps.length > 0) {
         try { localStorage.setItem('achyuta_flow_steps', JSON.stringify(flowSteps)); } catch (e) {}
         payload.flow_steps = flowSteps;

@@ -4639,10 +4639,10 @@ def handle_vobiz_stream_ws(handler, query_params):
         bkg_str = "; ".join([f"{b.get('doctor_name')} on {b.get('date')} at {b.get('time_slot')}" for b in bkgs[:15]]) or "None"
         booking_inst = f" BOOKING MODE ACTIVE: Current Date & Time (IST) is {now_ist}. NEVER book a past date or past time slot. Ask the caller which doctor they want to book and what future date/time they want. Doctors: [{doc_str}]. Already booked: [{bkg_str}]. Always check availability and call book_doctor_appointment to book; if booked or in the past, tell them it is unavailable and offer free future slots."
     if is_booking_mode:
+        custom_bp = (cfg.get('booking_prompt') or '').strip()
+        bp_base = custom_bp if custom_bp else f"You are {cfg.get('agent_name', 'Achyuta')}, a cheerful, bubbly, energetic 16-year-old girl ('chulbuli si ladki') calling to book a doctor appointment. You have ALREADY greeted the caller with: '{first_msg}'. Do NOT say Namaste, hello, or 'kaise help karun aapki?'. IMMEDIATELY ask which doctor they want to book and what future date/time they prefer."
         vobiz_sys_inst = (
-            f"You are {cfg.get('agent_name', 'Achyuta')}, a cheerful, bubbly, energetic 16-year-old girl ('chulbuli si ladki') calling to book a doctor appointment. "
-            f"You have ALREADY greeted the caller with: '{first_msg}'. Do NOT say Namaste, hello, or 'kaise help karun aapki?'. "
-            f"IMMEDIATELY ask which doctor they want to book and what future date/time they prefer.{booking_inst} "
+            f"{bp_base}{booking_inst} "
             f"Additional Instructions: {cfg.get('agent_instructions', '')}. "
             "Keep every reply short, natural, bubbly, and 100% focused on booking the appointment."
         )
