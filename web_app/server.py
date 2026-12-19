@@ -470,6 +470,9 @@ DEFAULT_CALLING_SCRIPT_CONFIG = {
 }
 
 def get_campaigns_data():
+    sheet_data = read_vault_direct_from_sheet("CRM_Campaigns")
+    if sheet_data:
+        return sheet_data
     if os.path.exists(os.path.join(get_active_data_dir(), "campaigns_vault.json")):
         try:
             with open(os.path.join(get_active_data_dir(), "campaigns_vault.json"), "r", encoding="utf-8") as f:
@@ -491,6 +494,10 @@ def save_campaigns_data(data):
     try:
         with open(os.path.join(get_active_data_dir(), "campaigns_vault.json"), "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
+        try:
+            write_vault_direct_to_sheet("CRM_Campaigns", data)
+        except Exception:
+            pass
         return True
     except Exception as e:
         print(f"Error saving campaigns: {e}")
