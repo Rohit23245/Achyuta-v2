@@ -4118,10 +4118,11 @@ class LiveGeminiBidiSession:
             await self.ws.send(json.dumps({
                 "clientContent": {
                     "turns": [{"role": "user", "parts": [{"text": f"[FLOW CONTEXT]: Now deliver/cover this step naturally in your reply: {gatekeeper_text}"}]}],
-                    "turnComplete": False
+                    "turnComplete": (speech_bytes == 0)
                 }
             }))
-        await self.ws.send(json.dumps({"realtimeInput": {"activityEnd": {}}}))
+        if speech_bytes > 0:
+            await self.ws.send(json.dumps({"realtimeInput": {"activityEnd": {}}}))
         audio_chunks_received = 0
         retried_empty = False
         user_heard_parts = []
