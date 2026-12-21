@@ -315,6 +315,10 @@
     #main-sidebar.w-16 #nav-tab-salary,
     #main-sidebar.w-16 #nav-tab-more { display: none !important; }
   </style>
+  <style>
+    /* Show only Calling Agent in sidebar for now */
+    #nav-tab-agent, #nav-tab-dashboard, #nav-tab-clients, #nav-tab-tasks, #nav-tab-projects, #nav-tab-accounts, #nav-tab-salary, #nav-tab-more, #nav-tab-invoices, #nav-tab-proposals, #nav-tab-staff, #nav-tab-meetings { display: none !important; }
+  </style>
 </head>
 <body onclick="unlockAudioEngine()" class="flex h-screen overflow-hidden antialiased light-mode" style="background-color: var(--bg); color: var(--text);">
 
@@ -4286,7 +4290,8 @@
       if (_pTab && ['calling','clients','dashboard','tasks','projects','accounts','salary','invoices','proposals','staff','meetings'].includes(_pTab)) {
         try { if (_pTab === 'calling' && typeof loadCallingScriptConfig === 'function') loadCallingScriptConfig(); } catch (e) {}
         try { setTimeout(() => switchTab(_pTab), 50); } catch (e) {}
-      } else if (window.location.search.includes('tab=calling') || window.location.hash === '#calling') {
+      } else {
+        try { if (typeof loadCallingScriptConfig === 'function') loadCallingScriptConfig(); } catch (e) {}
         try { setTimeout(() => switchTab('calling'), 50); } catch (e) {}
       }
       if (window.location.search.includes('tab=agent') || window.location.search.includes('tab=meetings')) {
@@ -12735,6 +12740,10 @@
     }
     #main-sidebar.w-16 #nav-tab-salary,
     #main-sidebar.w-16 #nav-tab-more { display: none !important; }
+  </style>
+  <style>
+    /* Show only Calling Agent in sidebar for now */
+    #nav-tab-agent, #nav-tab-dashboard, #nav-tab-clients, #nav-tab-tasks, #nav-tab-projects, #nav-tab-accounts, #nav-tab-salary, #nav-tab-more, #nav-tab-invoices, #nav-tab-proposals, #nav-tab-staff, #nav-tab-meetings { display: none !important; }
   </style>
 </head>
         <body>
