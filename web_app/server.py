@@ -7197,28 +7197,28 @@ class AchyutaWebHandler(SimpleHTTPRequestHandler):
                             CAMPAIGN_PROGRESS["current"] = idx + 1
                             CAMPAIGN_PROGRESS["current_phone"] = clean
                             ok, msg, res = trigger_ai_outbound_call(clean, "Customer", custom_msg, resp_intent, agent_inst)
-                        c_uuid = (res or {}).get("request_uuid") or (res or {}).get("call_uuid") or ""
-                        if ok and c_uuid:
-                            for _ in range(60):  # wait up to 180s for call to finish
-                                if CAMPAIGN_STOP_FLAG:
-                                    break
-                                time.sleep(3)
-                                st = get_live_call_state(c_uuid)
-                                if st and st.get("status") in ("ended", "completed", "busy", "failed"):
-                                    break
-                                try:
-                                    vr = requests.get(f"https://api.vobiz.ai/api/v1/Account/{VOBIZ_AUTH_ID}/Call/{c_uuid}/", headers={"X-Auth-ID": VOBIZ_AUTH_ID, "X-Auth-Token": VOBIZ_AUTH_TOKEN}, timeout=4)
-                                    if vr.status_code == 200:
-                                        vd = vr.json()
-                                        if vd.get("end_time") or vd.get("hangup_cause"):
-                                            break
-                                    elif vr.status_code == 404:
-                                        # request_uuid != call_uuid: check latest Vobiz call log for this number
-                                        v_calls = fetch_vobiz_real_call_logs() or []
-                                        if v_calls and clean[-10:] in str(v_calls[0].get("to_number") or v_calls[0].get("to") or "") and (v_calls[0].get("end_time") or v_calls[0].get("hangup_cause") or str(v_calls[0].get("call_status") or v_calls[0].get("status") or "").lower() in ("completed", "ended", "busy", "failed")):
-                                            break
-                                except Exception:
-                                    pass
+                            c_uuid = (res or {}).get("request_uuid") or (res or {}).get("call_uuid") or ""
+                            if ok and c_uuid:
+                                for _ in range(60):  # wait up to 180s for call to finish
+                                    if CAMPAIGN_STOP_FLAG:
+                                        break
+                                    time.sleep(3)
+                                    st = get_live_call_state(c_uuid)
+                                    if st and st.get("status") in ("ended", "completed", "busy", "failed"):
+                                        break
+                                    try:
+                                        vr = requests.get(f"https://api.vobiz.ai/api/v1/Account/{VOBIZ_AUTH_ID}/Call/{c_uuid}/", headers={"X-Auth-ID": VOBIZ_AUTH_ID, "X-Auth-Token": VOBIZ_AUTH_TOKEN}, timeout=4)
+                                        if vr.status_code == 200:
+                                            vd = vr.json()
+                                            if vd.get("end_time") or vd.get("hangup_cause"):
+                                                break
+                                        elif vr.status_code == 404:
+                                            # request_uuid != call_uuid: check latest Vobiz call log for this number
+                                            v_calls = fetch_vobiz_real_call_logs() or []
+                                            if v_calls and clean[-10:] in str(v_calls[0].get("to_number") or v_calls[0].get("to") or "") and (v_calls[0].get("end_time") or v_calls[0].get("hangup_cause") or str(v_calls[0].get("call_status") or v_calls[0].get("status") or "").lower() in ("completed", "ended", "busy", "failed")):
+                                                break
+                                    except Exception:
+                                        pass
                         except Exception as ce:
                             print(f"[Campaign] Error on {num}: {ce}", flush=True)
                         CAMPAIGN_PROGRESS["done"] = idx + 1
