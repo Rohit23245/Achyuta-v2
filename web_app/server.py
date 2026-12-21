@@ -912,6 +912,8 @@ _OUTBOUND_PRECOMPUTED_PCM = {}
 _OUTBOUND_STEPS_PCM = {}
 
 def trigger_ai_outbound_call(phone, customer_name="Customer", custom_message="", response_intent="", agent_instructions=""):
+    if custom_message:
+        threading.Thread(target=get_pcm24_from_text, args=(custom_message,), daemon=True).start()
     clean = re.sub(r'[^0-9]', '', str(phone))
     if len(clean) == 10:
         clean = '91' + clean
