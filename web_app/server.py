@@ -4860,12 +4860,17 @@ def handle_vobiz_stream_ws(handler, query_params):
                         bot_playback_until = time.time() + (len(greeting_pcm) / 48000.0) + 0.2
                         stream_audio_bytes(greeting_pcm)
                     elif first_msg:
-                        def _vobiz_greet_stream(chunk_24k):
-                            nonlocal bot_playback_until
-                            if chunk_24k:
-                                bot_playback_until = max(bot_playback_until, time.time()) + (len(chunk_24k) / 48000.0)
-                                vobiz_audio_out_q.put(chunk_24k)
-                        vobiz_bidi_session.end_activity_and_receive(_vobiz_greet_stream, speech_bytes=0, gatekeeper_text=first_msg)
+                        for _ in range(30):
+                            if vobiz_bidi_session is not None:
+                                break
+                            time.sleep(0.1)
+                        if vobiz_bidi_session is not None:
+                            def _vobiz_greet_stream(chunk_24k):
+                                nonlocal bot_playback_until
+                                if chunk_24k:
+                                    bot_playback_until = max(bot_playback_until, time.time()) + (len(chunk_24k) / 48000.0)
+                                    vobiz_audio_out_q.put(chunk_24k)
+                            vobiz_bidi_session.end_activity_and_receive(_vobiz_greet_stream, speech_bytes=0, gatekeeper_text=first_msg)
 
                     # 2. After playing initial greeting, unlock ear to listen for caller
                     state = "LISTENING_FOR_SPEECH"
