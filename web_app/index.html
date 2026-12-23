@@ -316,8 +316,8 @@
     #main-sidebar.w-16 #nav-tab-more { display: none !important; }
   </style>
   <style>
-    /* Show only Calling Agent in sidebar for now */
-    #nav-tab-agent, #nav-tab-dashboard, #nav-tab-clients, #nav-tab-tasks, #nav-tab-projects, #nav-tab-accounts, #nav-tab-salary, #nav-tab-more, #nav-tab-invoices, #nav-tab-proposals, #nav-tab-staff, #nav-tab-meetings { display: none !important; }
+    /* Show only Calling Agent — hide outer app sidebar */
+    aside, #nav-tab-agent, #nav-tab-dashboard, #nav-tab-clients, #nav-tab-tasks, #nav-tab-projects, #nav-tab-accounts, #nav-tab-salary, #nav-tab-more, #nav-tab-invoices, #nav-tab-proposals, #nav-tab-staff, #nav-tab-meetings { display: none !important; }
   </style>
 </head>
 <body onclick="unlockAudioEngine()" class="flex h-screen overflow-hidden antialiased light-mode" style="background-color: var(--bg); color: var(--text);">
@@ -1962,11 +1962,9 @@
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
               <div class="text-xs font-semibold flex items-center gap-1.5" style="color: var(--text);">
                 <span class="text-zinc-400 text-[11px] font-medium">Credits:</span>
-                <span id="vobiz-credits-display" class="font-mono font-bold text-teal-600 dark:text-teal-400">Loading...</span>
+              <div class="hidden">
+                <span class="text-zinc-400">Credits:</span>
               </div>
-              <button type="button" onclick="loadVobizLiveBalance()" title="Refresh Balance" class="text-zinc-400 hover:text-zinc-200 transition p-0.5 cursor-pointer">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-              </button>
             </div>
           </div>
         </div>
@@ -1977,7 +1975,8 @@
           <!-- Dedicated Calling Suite Navigation Panel (Sidebar on desktop, hidden on mobile in favor of dedicated slide-over panel) -->
           <div class="hidden md:flex w-full md:w-64 flex-shrink-0 rounded-2xl border p-2.5 sm:p-3 shadow-sm flex-col justify-between self-stretch md:sticky md:top-2 h-[calc(100vh-100px)] min-h-[640px]" style="background-color: var(--card-bg); border-color: var(--border-color);">
             <div class="space-y-1">
-              <div class="flex items-center justify-between px-3 py-2 border-b mb-1" style="border-color: var(--border-color);">
+              <div class="flex items-center gap-2.5 px-3 py-2 border-b mb-1" style="border-color: var(--border-color);">
+                <img src="/static/logo.jpg" alt="Achyuta" class="w-6 h-6 rounded-full object-cover border border-teal-500/30">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Menu</span>
               </div>
 
@@ -2061,7 +2060,11 @@
                 <div>
                   <div class="flex items-center justify-between mb-2">
                     <label class="block text-xs font-bold" style="color: var(--text);">Enter Phone Number to Call</label>
-                    <span class="text-[11px] text-zinc-400">Agent connects instantly</span>
+                    <div class="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full border" style="background-color: var(--input-bg); border-color: var(--border-color);">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                      <span class="text-zinc-400">Credits:</span>
+                      <span id="vobiz-credits-display" class="font-mono font-bold text-teal-600 dark:text-teal-400">Loading...</span>
+                    </div>
                   </div>
 
                   <!-- 1 Single Line Direct Phone Input & Action -->
@@ -12742,8 +12745,8 @@
     #main-sidebar.w-16 #nav-tab-more { display: none !important; }
   </style>
   <style>
-    /* Show only Calling Agent in sidebar for now */
-    #nav-tab-agent, #nav-tab-dashboard, #nav-tab-clients, #nav-tab-tasks, #nav-tab-projects, #nav-tab-accounts, #nav-tab-salary, #nav-tab-more, #nav-tab-invoices, #nav-tab-proposals, #nav-tab-staff, #nav-tab-meetings { display: none !important; }
+    /* Show only Calling Agent — hide outer app sidebar */
+    aside, #nav-tab-agent, #nav-tab-dashboard, #nav-tab-clients, #nav-tab-tasks, #nav-tab-projects, #nav-tab-accounts, #nav-tab-salary, #nav-tab-more, #nav-tab-invoices, #nav-tab-proposals, #nav-tab-staff, #nav-tab-meetings { display: none !important; }
   </style>
 </head>
         <body>
