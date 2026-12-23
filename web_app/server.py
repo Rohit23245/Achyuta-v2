@@ -4768,7 +4768,7 @@ def handle_vobiz_stream_ws(handler, query_params):
         frame_duration = 0.020
         next_time = time.monotonic()
 
-        for i in range(0, total_len, chunk_size):
+        for idx_f, i in enumerate(range(0, total_len, chunk_size)):
             chunk = pcm16k[i:i + chunk_size]
             if chunk:
                 # Smooth linear interpolation 24kHz -> 16kHz for 16kHz .wav recording
@@ -4792,6 +4792,9 @@ def handle_vobiz_stream_ws(handler, query_params):
                 }
             }
             send_ws_frame(raw_sock, 0x1, json.dumps(frame))
+            if idx_f < 3:
+                next_time = time.monotonic()
+                continue
             next_time += frame_duration
             sleep_dur = next_time - time.monotonic()
             if sleep_dur > 0:
