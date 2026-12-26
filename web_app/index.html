@@ -15991,6 +15991,42 @@
       if (data.success) { _doctorsList = data.doctors || []; renderDoctors(); showScreenToast('Doctor deleted!'); }
     }
     let _bookingsList = [];
+    function openPhoneHistoryModal(phone) {
+      const cleanTarget = String(phone || '').replace(/[^0-9]/g, '').slice(-10);
+      const all = (window._latestCallLogs || []).filter(x => String(x.customer_phone || '').replace(/[^0-9]/g, '').slice(-10) === cleanTarget);
+      let modal = document.getElementById('phone-history-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'phone-history-modal';
+        modal.className = 'fixed inset-0 z-[9999] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4';
+        document.body.appendChild(modal);
+      }
+      const rows = all.map(x => {
+        const dur = Number(x.duration_seconds || 0);
+        const rec = (x.has_recording || dur > 0) && (x.call_uuid || x.id)
+          ? `<audio controls preload="none" class="h-7 w-44" src="/api/voice_agent/recording/${encodeURIComponent(x.call_uuid || x.id)}.wav"></audio>`
+          : '<span class="text-[11px] text-zinc-400">No recording</span>';
+        return `<div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="background-color: var(--input-bg); border-color: var(--border-color);">
+          <div>
+            <div class="text-xs font-bold" style="color: var(--text);">${escapeHtml(x.call_status || 'Ended')} • ${dur}s • ${escapeHtml(x.cost_inr || '₹0.00')}</div>
+            <div class="text-[11px] text-zinc-400">${escapeHtml(x.created_at || '')}</div>
+          </div>
+          <div>${rec}</div>
+        </div>`;
+      }).join('');
+      modal.innerHTML = `<div class="w-full max-w-lg rounded-2xl border p-5 shadow-xl max-h-[85vh] flex flex-col gap-3" style="background-color: var(--card-bg); border-color: var(--border-color);">
+        <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-color);">
+          <div>
+            <h3 class="text-sm font-bold" style="color: var(--text);">Call History: ${escapeHtml(phone)}</h3>
+            <p class="text-[11px] text-zinc-400">Total Calls: ${all.length}</p>
+          </div>
+          <button type="button" onclick="document.getElementById('phone-history-modal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer" style="border-color: var(--border-color); color: var(--text);">Close</button>
+        </div>
+        <div class="overflow-y-auto space-y-2 pr-1">${rows || '<div class="text-xs text-zinc-400 text-center py-4">No calls found.</div>'}</div>
+      </div>`;
+      modal.classList.remove('hidden');
+    }
+
     async function loadBookings() {
       const box = document.getElementById('bookings-list-body');
       if (box) box.innerHTML = '<div class="py-8 text-center text-xs text-zinc-400"><div class="inline-flex items-center gap-2"><svg class="w-4 h-4 animate-spin text-teal-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Loading bookings...</span></div></div>';
