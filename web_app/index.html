@@ -5449,6 +5449,7 @@
         return;
       }
 
+      window._latestCallLogs = logs;
       const rowsHtml = logs.map((l, idx) => {
         const rawStatus = (l.call_status || '').toLowerCase();
         const isConnected = rawStatus === 'connected' || rawStatus === 'completed';
@@ -5487,7 +5488,7 @@
                   <span class="w-2 h-2 rounded-full ${dotColor} ring-2 ring-white dark:ring-zinc-900 absolute -bottom-0.5 -right-0.5"></span>
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="font-bold text-xs truncate leading-snug font-mono" style="color: var(--text);">${escapeHtml(phone)}</div>
+                  <div onclick="openPhoneHistoryModal('${escapeHtml(phone)}')" class="font-bold text-xs truncate leading-snug font-mono cursor-pointer hover:text-teal-600 hover:underline" title="View all calls & recordings for this number" style="color: var(--text);">${escapeHtml(phone)}</div>
                   <div class="text-[10px] text-zinc-400 truncate leading-tight">${escapeHtml(custName)}</div>
                 </div>
               </div>
