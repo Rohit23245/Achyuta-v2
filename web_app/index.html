@@ -4307,11 +4307,15 @@
           if (em) em.textContent = d.email;
           applyUserSession();
         } else if (d && !d.connected) {
-          try {
-            localStorage.removeItem('achyuta_is_logged_in');
-            sessionStorage.removeItem('achyuta_is_logged_in');
-          } catch (e) {}
-          openLoginModal();
+          if (localStorage.getItem('achyuta_is_logged_in') === 'true') {
+            applyUserSession();
+          } else {
+            try {
+              localStorage.removeItem('achyuta_is_logged_in');
+              sessionStorage.removeItem('achyuta_is_logged_in');
+            } catch (e) {}
+            openLoginModal();
+          }
         }
       }).catch(() => {});
       // Persistent Login: Check localStorage first, fallback to sessionStorage
